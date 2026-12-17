@@ -270,7 +270,7 @@ function mix(a: string, b: string, t: number) {
  */
 /** The same ruler the shared Meter draws, for the bars that keep their own fill. */
 const TICK_RAIL = {
-  backgroundImage: "repeating-linear-gradient(to right, var(--line-strong) 0 2px, transparent 2px 7px)",
+  backgroundImage: "repeating-linear-gradient(to right, var(--line) 0 2px, transparent 2px 7px)",
 } as const;
 
 export function FunnelBars({
@@ -332,10 +332,10 @@ export function RankedBars({
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       {rows.map((r) => (
         <div key={r.label} className="group">
-          <div className="mb-1.5 flex items-baseline justify-between gap-3">
+          <div className="mb-2.5 flex items-baseline justify-between gap-3">
             <span className="truncate text-label text-ink">{r.label}</span>
             <span className="shrink-0 text-label font-semibold text-brand-600">
               {r.value}
@@ -343,7 +343,7 @@ export function RankedBars({
             </span>
           </div>
           <Meter value={(r.value / max) * 100} thickness="sm" />
-          {r.sub && <p className="mt-1 text-caption text-ink-faint">{r.sub}</p>}
+          {r.sub && <p className="mt-2 text-caption text-ink-faint">{r.sub}</p>}
         </div>
       ))}
     </div>
@@ -365,7 +365,7 @@ export function TargetRow({
 }) {
   return (
     <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+      <div className="mb-2.5 flex items-baseline justify-between gap-3">
         <span className="text-label text-ink-muted">{label}</span>
         <span className="text-label font-semibold text-ink">{pct.toFixed(0)}%</span>
       </div>

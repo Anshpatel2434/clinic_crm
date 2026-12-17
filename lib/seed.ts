@@ -30,6 +30,13 @@ import {
   CALL_OUTCOME_LABEL,
   CallOutcome,
   STAGE_LABEL,
+  Cycle,
+  CycleEvent,
+  CycleOutcome,
+  CycleStep,
+  CycleType,
+  Protocol,
+  CYCLE_STEP_LABEL,
 } from "./types";
 
 // --- deterministic pseudo-random ------------------------------------------
@@ -288,6 +295,8 @@ export interface SeedData {
   appointments: Appointment[];
   counselling: CounsellingRecord[];
   messages: WaMessage[];
+  cycles: Cycle[];
+  cycleEvents: CycleEvent[];
   campaigns: Campaign[];
   adSets: AdSet[];
   ads: Ad[];
@@ -296,9 +305,24 @@ export interface SeedData {
   now: number;
 }
 
+/**
+ * The clock the demo data is built around.
+ *
+ * Every record is placed relative to "now", so a seed built a few minutes
+ * later is not the same seed: a timestamp slips past a clinic-hours clamp,
+ * a cycle crosses the line that decides whether it has finished, and the
+ * counts move with it. On screen that showed up as the success rate for an
+ * age band jumping between page loads, which is the one number in here
+ * nobody should ever see change by itself. So the data is anchored to the
+ * top of the hour. Relative times ("2 hours ago") are still worked out
+ * against the real clock, so nothing reads as stale; only the shape of the
+ * data holds still.
+ */
+const anchor = (nowMs: number) => Math.floor(nowMs / 3_600_000) * 3_600_000;
+
 export function buildSeed(nowMs: number): SeedData {
   const rng = new Rng(SEED);
-  const now = nowMs;
+  const now = anchor(nowMs);
 
   const leads: Lead[] = [];
   const activities: Activity[] = [];
@@ -698,6 +722,296 @@ export function buildSeed(nowMs: number): SeedData {
     }
   }
 
+  // ---- patients from before the CRM ---------------------------------------
+  //
+  // The clinic did not open on the day this software did. Without the years
+  // of treatment that came before, the outcome report would read zero births
+  // out of every cycle — not because the clinic fails, but because no
+  // pregnancy started in the last five months has had time to end in a baby.
+  // These are the migrated records: patients, with their cycles, and the ones
+  // who enquired back then and never went ahead, so the funnel keeps its
+  // shape rather than implying everybody converts.
+  const HISTORY = 118;
+  for (let h = 0; h < HISTORY; h += 1) {
+    const surname = rng.pick(SURNAMES);
+    const name = `${rng.pick(FIRST_F)} ${surname}`;
+    const age = rng.weighted<number>([
+      [rng.int(24, 29), 16], [rng.int(30, 34), 31], [rng.int(35, 37), 24],
+      [rng.int(38, 40), 18], [rng.int(41, 42), 7], [rng.int(43, 46), 4],
+    ]);
+    const createdAt = clinicHours(now - rng.int(210, 1080) * DAY, rng, now);
+    const treated = rng.chance(0.54);
+    const lead: Lead = {
+      id: id("lead"),
+      name,
+      partnerName: `${rng.pick(FIRST_M)} ${surname}`,
+      phone: `+91 ${rng.int(70, 99)}${rng.int(100, 999)} ${rng.int(10000, 99999)}`,
+      age,
+      partnerAge: age + rng.int(0, 6),
+      city: rng.weighted<string>(CITIES.map(([c, w]) => [c, w] as [string, number])),
+      language: rng.weighted<Language>([["Gujarati", 55], ["Hindi", 30], ["English", 15]]),
+      source: rng.weighted<Source>([
+        ["meta", 34], ["walkin", 24], ["phone", 22], ["website", 12], ["whatsapp", 8],
+      ]),
+      createdAt: iso(createdAt),
+      stage: treated ? "treatment" : "lost",
+      stageChangedAt: iso(clinicHours(createdAt + rng.int(6, 40) * DAY, rng, now)),
+      callerId: CALLERS[(callerCursor += 1) % CALLERS.length].id,
+      consentWhatsapp: true,
+      mrd: treated ? `KIV-${++mrdCounter}` : undefined,
+      lostReason: treated
+        ? undefined
+        : rng.weighted<string>([["cost", 28], ["other_clinic", 20], ["postponed", 18], ["partner", 12], ["unreachable", 16], ["distance", 6]]),
+    };
+    leads.push(lead);
+    act({
+      leadId: lead.id,
+      kind: "note",
+      at: lead.stageChangedAt,
+      userId: "u-admin",
+      summary: "Record brought over from the old register",
+      detail: treated
+        ? "Treated before the CRM was in place. Cycle history was entered by hand."
+        : "Enquired before the CRM was in place and did not go ahead.",
+    });
+  }
+
+  // ---- treatment cycles ---------------------------------------------------
+  //
+  // Everyone who reached "treatment" has at least one cycle, and plenty have
+  // more than one: in IVF a second or third attempt is normal, not a failure
+  // of the clinic. Each cycle keeps its own lab numbers and the age she was
+  // when it started, because that is what the outcome report has to group by.
+  const cycles: Cycle[] = [];
+  const cycleEvents: CycleEvent[] = [];
+
+  // Live birth per cycle started, by age. These fall away steeply — a single
+  // clinic-wide percentage hides exactly the thing a patient needs to know.
+  const BIRTH_RATE: [number, number][] = [
+    [29, 0.44], [34, 0.39], [37, 0.31], [40, 0.21], [42, 0.11], [200, 0.05],
+  ];
+  const rateFor = (age: number) => BIRTH_RATE.find(([max]) => age <= max)![1];
+
+  const EMBRYOLOGISTS = ["Dr. Rinku Shah", "Dr. Parth Mehta"];
+
+  for (const lead of leads.filter((l) => l.stage === "treatment")) {
+    const age = lead.age ?? 32;
+    // Younger patients tend to need fewer goes before they stop or succeed.
+    const attempts = rng.weighted<number>(
+      age >= 38 ? [[1, 44], [2, 38], [3, 18]] : [[1, 62], [2, 28], [3, 10]]
+    );
+    // Work backwards from the start of treatment so the attempts sit in order.
+    let cycleStart = Math.max(
+      +new Date(lead.stageChangedAt),
+      +new Date(lead.createdAt) + 5 * DAY
+    );
+
+    for (let n = 1; n <= attempts; n += 1) {
+      const last = n === attempts;
+      const type = rng.weighted<CycleType>(
+        n === 1
+          ? [["IVF", 44], ["ICSI", 40], ["IUI", 16]]
+          : [["FET", 46], ["ICSI", 32], ["IVF", 22]]
+      );
+      const protocol = rng.weighted<Protocol>([
+        ["Antagonist", 58], ["Long agonist", 22], ["Mild", 14], ["Natural", 6],
+      ]);
+      const doctor = rng.pick(DOCTORS);
+      const elapsed = now - cycleStart;
+      const cycleId = id("cyc");
+
+      // A cycle runs about 30 days from the first injection to the result.
+      // The newest one may still be in the middle of that; the rest are done.
+      const running = last && elapsed < 30 * DAY && elapsed > 0;
+
+      const c: Cycle = {
+        id: cycleId,
+        leadId: lead.id,
+        number: n,
+        type,
+        protocol,
+        doctor,
+        embryologist: type === "IUI" ? undefined : rng.pick(EMBRYOLOGISTS),
+        startedAt: iso(cycleStart),
+        step: "done",
+        outcome: "ongoing",
+        ageAtStart: age,
+      };
+
+      const ev = (
+        at: number,
+        kind: CycleEvent["kind"],
+        summary: string,
+        extra: Partial<CycleEvent> = {}
+      ) => {
+        cycleEvents.push({
+          id: id("cev"),
+          cycleId,
+          leadId: lead.id,
+          at: iso(at),
+          kind,
+          summary,
+          ...extra,
+        });
+      };
+
+      ev(cycleStart, "step", `${type} cycle started — ${protocol.toLowerCase()} protocol`, {
+        detail: `Under ${doctor}. Day 1 of stimulation.`,
+      });
+
+      // Monitoring scans, every few days, with the numbers they produce.
+      const scans = type === "IUI" ? 2 : rng.int(3, 4);
+      for (let k = 0; k < scans; k += 1) {
+        const at = cycleStart + (4 + k * 3) * DAY + rng.int(0, 5) * HOUR;
+        if (at > now) break;
+        ev(at, "scan", `Day ${4 + k * 3} scan`, {
+          follicles: Math.max(1, Math.round((age < 35 ? 11 : age < 40 ? 8 : 5) + rng.int(-3, 4) + k)),
+          endometrium: 6 + k * 1.5 + rng.int(0, 2),
+        });
+      }
+
+      const triggerAt = cycleStart + rng.int(10, 12) * DAY;
+      const retrievalAt = triggerAt + 36 * HOUR;
+      const transferAt = retrievalAt + rng.int(3, 5) * DAY;
+      const betaAt = transferAt + rng.int(9, 12) * DAY;
+
+      if (running) {
+        // Where has it got to today?
+        c.step =
+          now < triggerAt
+            ? now < cycleStart + 5 * DAY
+              ? "stimulation"
+              : "monitoring"
+            : now < retrievalAt
+              ? "trigger"
+              : now < retrievalAt + 1 * DAY
+                ? "retrieval"
+                : now < transferAt
+                  ? "lab"
+                  : now < transferAt + 1 * DAY
+                    ? "transfer"
+                    : "beta";
+        c.outcome = "ongoing";
+      }
+
+      const reached = (t: number) => !running || now >= t;
+
+      if (reached(triggerAt) && type !== "IUI") {
+        ev(triggerAt, "medication", "Trigger injection given", {
+          detail: "Timed to the hour. Egg collection is 36 hours from now.",
+        });
+      }
+
+      // Some cycles stop before collection — a poor response, or OHSS risk.
+      const cancelled = !running && rng.chance(age >= 40 ? 0.14 : 0.06);
+
+      if (cancelled) {
+        c.step = "done";
+        c.outcome = "cancelled";
+        c.cancelReason = rng.pick([
+          "Too few follicles responded",
+          "Risk of overstimulation",
+          "Patient unwell — postponed",
+        ]);
+        c.endedAt = iso(triggerAt);
+        ev(triggerAt, "result", `Cycle cancelled — ${c.cancelReason.toLowerCase()}`, {
+          detail: "No eggs were collected. The plan will be reviewed before trying again.",
+        });
+      } else if (type === "IUI") {
+        if (reached(transferAt)) {
+          c.transferAt = iso(triggerAt + 1 * DAY);
+          ev(triggerAt + 1 * DAY, "lab", "Washed sperm placed in the womb");
+        }
+      } else if (reached(retrievalAt)) {
+        // Egg collection, then the lab.
+        const base = age < 32 ? 13 : age < 36 ? 11 : age < 39 ? 8 : age < 42 ? 6 : 4;
+        const eggs = Math.max(1, base + rng.int(-3, 4));
+        const mature = Math.max(1, Math.round(eggs * (0.72 + rng.int(0, 15) / 100)));
+        const fert = Math.max(1, Math.round(mature * (0.62 + rng.int(0, 22) / 100)));
+        const blasts = Math.max(0, Math.round(fert * (0.38 + rng.int(0, 22) / 100)));
+
+        c.eggsRetrieved = eggs;
+        c.retrievalAt = iso(retrievalAt);
+        ev(retrievalAt, "lab", `${eggs} eggs collected`, { detail: `${mature} of them mature.` });
+
+        if (reached(transferAt)) {
+          c.matureEggs = mature;
+          c.fertilised = fert;
+          c.blastocysts = blasts;
+          ev(retrievalAt + 1 * DAY, "lab", `${fert} of ${mature} eggs fertilised`);
+          if (blasts > 0) {
+            ev(transferAt - 1 * DAY, "lab", `${blasts} reached blastocyst`, {
+              detail: "Graded by the embryologist before transfer.",
+            });
+          }
+
+          if (blasts === 0) {
+            c.step = "done";
+            c.outcome = "cancelled";
+            c.cancelReason = "No embryo suitable for transfer";
+            c.endedAt = iso(transferAt);
+            ev(transferAt, "result", "No embryo was suitable for transfer");
+          } else {
+            const put = Math.min(blasts, rng.chance(age >= 38 ? 0.5 : 0.22) ? 2 : 1);
+            c.embryosTransferred = put;
+            c.embryosFrozen = Math.max(0, blasts - put);
+            c.transferAt = iso(transferAt);
+            ev(transferAt, "lab", `${put} embryo${put > 1 ? "s" : ""} transferred`, {
+              detail: c.embryosFrozen ? `${c.embryosFrozen} frozen for later.` : undefined,
+            });
+          }
+        }
+      }
+
+      // The result, for anything that got as far as a transfer and is finished.
+      if (!running && c.outcome === "ongoing") {
+        if (c.transferAt) {
+          const p = rateFor(age) * (type === "IUI" ? 0.34 : type === "FET" ? 1.06 : 1);
+          const roll = rng.int(0, 999) / 1000;
+          c.betaAt = iso(betaAt);
+          if (roll < p) {
+            c.outcome = "live_birth";
+            c.betaValue = rng.int(180, 920);
+            c.endedAt = iso(betaAt + rng.int(240, 270) * DAY);
+            ev(betaAt, "result", `Blood test positive — ${c.betaValue}`);
+          } else if (roll < p + 0.07) {
+            c.outcome = "miscarriage";
+            c.betaValue = rng.int(120, 640);
+            c.endedAt = iso(betaAt + rng.int(20, 70) * DAY);
+            ev(betaAt, "result", `Blood test positive — ${c.betaValue}`);
+            ev(+new Date(c.endedAt), "result", "Pregnancy lost");
+          } else if (roll < p + 0.12) {
+            c.outcome = "biochemical";
+            c.betaValue = rng.int(16, 70);
+            c.endedAt = iso(betaAt + 9 * DAY);
+            ev(betaAt, "result", `Blood test weakly positive — ${c.betaValue}`);
+          } else {
+            c.outcome = "not_pregnant";
+            c.betaValue = rng.int(0, 3);
+            c.endedAt = iso(betaAt);
+            ev(betaAt, "result", "Blood test negative");
+          }
+        } else if (c.outcome === "ongoing") {
+          c.outcome = "freeze_all";
+          c.endedAt = iso(transferAt);
+        }
+      }
+
+      // A pregnancy that is still running shows as pregnant, not as a birth.
+      if (c.outcome === "live_birth" && c.endedAt && +new Date(c.endedAt) > now) {
+        c.outcome = "clinical_pregnancy";
+        c.endedAt = undefined;
+      }
+
+      cycles.push(c);
+      // The next attempt starts a couple of months after this one ended.
+      cycleStart = (c.endedAt ? +new Date(c.endedAt) : betaAt) + rng.int(45, 110) * DAY;
+      if (cycleStart > now) break;
+    }
+  }
+
+  cycleEvents.sort((a, b) => +new Date(a.at) - +new Date(b.at));
+
   // ---- audit --------------------------------------------------------------
   const auditActions = [
     ["u-mgr", "Viewed the monthly report", "Reports"],
@@ -735,6 +1049,8 @@ export function buildSeed(nowMs: number): SeedData {
     appointments,
     counselling,
     messages,
+    cycles,
+    cycleEvents,
     campaigns: CAMPAIGNS.map((c) => ({ ...c, startedAt: iso(now - rng.int(40, 120) * DAY) })),
     adSets: AD_SETS,
     ads: ADS,

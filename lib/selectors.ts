@@ -17,6 +17,11 @@ import {
   User,
   WaMessage,
   LOST_REASONS,
+  AGE_BANDS,
+  Cycle,
+  CycleEvent,
+  CycleType,
+  CYCLE_STEP_ORDER,
 } from "./types";
 import { can } from "./rbac";
 
@@ -29,6 +34,8 @@ export interface Data {
   adSets: { id: string; campaignId: string; name: string }[];
   ads: { id: string; adSetId: string; name: string; spend: number }[];
   users: User[];
+  cycles: Cycle[];
+  cycleEvents: CycleEvent[];
   now: number;
 }
 
@@ -562,3 +569,188 @@ export function patients(d: Data, leads: Lead[]) {
     .filter((l) => !!l.mrd)
     .sort((a, b) => +new Date(b.stageChangedAt) - +new Date(a.stageChangedAt));
 }
+
+// --- treatment cycles ------------------------------------------------------
+
+/**
+ * A cycle counts its days from the first stimulation injection, not from any
+ * calendar. "Day 9" is the number the patient and the doctor both use, so it
+ * is what the product should say too.
+ */
+export function cycleDay(c: Cycle, now: number): number {
+  return Math.max(1, Math.floor((now - +new Date(c.startedAt)) / DAY) + 1);
+}
+
+export const cyclesFor = (d: Data, leadId: string) =>
+  d.cycles.filter((c) => c.leadId === leadId).sort((a, b) => a.number - b.number);
+
+export const cycleById = (d: Data, id: string) => d.cycles.find((c) => c.id === id);
+
+export const eventsForCycle = (d: Data, cycleId: string) =>
+  d.cycleEvents
+    .filter((e) => e.cycleId === cycleId)
+    .sort((a, b) => +new Date(b.at) - +new Date(a.at));
+
+/** Everything still running, soonest milestone first. */
+export function activeCycles(d: Data) {
+  return d.cycles
+    .filter((c) => c.outcome === "ongoing")
+    .map((c) => ({
+      cycle: c,
+      lead: d.leads.find((l) => l.id === c.leadId)!,
+      day: cycleDay(c, d.now),
+    }))
+    .filter((r) => r.lead)
+    .sort((a, b) => b.day - a.day);
+}
+
+/**
+ * Cycles needing someone to look at them today: a scan is due, or the blood
+ * test date has passed and nobody has recorded the result.
+ */
+export function cyclesNeedingAttention(d: Data) {
+  const out: { cycle: Cycle; lead: Lead; why: string }[] = [];
+  for (const c of d.cycles) {
+    if (c.outcome !== "ongoing") continue;
+    const lead = d.leads.find((l) => l.id === c.leadId);
+    if (!lead) continue;
+    if (c.betaAt && +new Date(c.betaAt) < d.now) {
+      out.push({ cycle: c, lead, why: "Blood test result is not recorded" });
+    } else if (c.step === "monitoring") {
+      const last = d.cycleEvents
+        .filter((e) => e.cycleId === c.id && e.kind === "scan")
+        .sort((a, b) => +new Date(b.at) - +new Date(a.at))[0];
+      if (!last || d.now - +new Date(last.at) > 3 * DAY) {
+        out.push({ cycle: c, lead, why: "No scan for three days" });
+      }
+    }
+  }
+  return out;
+}
+
+// --- outcomes --------------------------------------------------------------
+
+/** A cycle counts towards the figures once it has finished. */
+const finished = (c: Cycle) => c.outcome !== "ongoing";
+/** Only a birth is a success. A positive test is not a baby. */
+const isBirth = (c: Cycle) => c.outcome === "live_birth";
+/** A heartbeat on a scan, whether or not the pregnancy has run its course. */
+const isPregnancy = (c: Cycle) =>
+  c.outcome === "live_birth" ||
+  c.outcome === "clinical_pregnancy" ||
+  c.outcome === "miscarriage";
+
+/**
+ * A cycle needs roughly ten months before it could possibly have produced a
+ * baby. Counting last month's transfers in the denominator of a birth rate
+ * drags the number towards zero and says nothing true about the clinic, so
+ * the birth rate is measured only across cycles old enough to have finished
+ * one way or the other. The pregnancy rate has no such wait and uses
+ * everything.
+ */
+const MATURE_DAYS = 300;
+
+export interface OutcomeRow {
+  key: string;
+  label: string;
+  started: number;
+  transfers: number;
+  pregnancies: number;
+  births: number;
+  /** Cycles old enough that a birth could have happened by now. */
+  matured: number;
+  /** Births per matured cycle started — the number worth standing behind. */
+  birthRate: number;
+  /** Pregnancies as a share of transfers — the flattering one. */
+  pregnancyPerTransfer: number;
+  /** Pregnancies per cycle started, whatever stage it reached. */
+  pregnancyRate: number;
+}
+
+function tally(key: string, label: string, rows: Cycle[], now: number): OutcomeRow {
+  const started = rows.length;
+  const transfers = rows.filter((c) => !!c.transferAt).length;
+  const pregnancies = rows.filter(isPregnancy).length;
+  const old = rows.filter((c) => now - +new Date(c.startedAt) > MATURE_DAYS * DAY);
+  const births = old.filter(isBirth).length;
+  return {
+    key,
+    label,
+    started,
+    transfers,
+    pregnancies,
+    births,
+    matured: old.length,
+    birthRate: old.length ? (births / old.length) * 100 : 0,
+    pregnancyPerTransfer: transfers ? (pregnancies / transfers) * 100 : 0,
+    pregnancyRate: started ? (pregnancies / started) * 100 : 0,
+  };
+}
+
+const done = (d: Data) => d.cycles.filter(finished);
+
+export const outcomesByAge = (d: Data): OutcomeRow[] =>
+  AGE_BANDS.map((b) =>
+    tally(b.key, b.label, done(d).filter((c) => c.ageAtStart >= b.min && c.ageAtStart <= b.max), d.now)
+  );
+
+export const outcomesByType = (d: Data): OutcomeRow[] => {
+  const types: CycleType[] = ["IVF", "ICSI", "IUI", "FET"];
+  return types.map((t) => tally(t, t, done(d).filter((c) => c.type === t), d.now));
+};
+
+export const outcomesByDoctor = (d: Data): OutcomeRow[] => {
+  const names = Array.from(new Set(done(d).map((c) => c.doctor)));
+  return names
+    .map((n) => tally(n, n, done(d).filter((c) => c.doctor === n), d.now))
+    .sort((a, b) => b.started - a.started);
+};
+
+export const outcomesOverall = (d: Data): OutcomeRow =>
+  tally("all", "All cycles", done(d), d.now);
+
+/**
+ * How far cycles get. Unlike the enquiry funnel this one loses people for
+ * clinical reasons, so the drop between collection and transfer is the number
+ * the lab is actually judged on.
+ */
+export function cycleFunnel(d: Data) {
+  const all = done(d);
+  const steps: { label: string; count: number }[] = [
+    { label: "Cycles started", count: all.length },
+    { label: "Reached egg collection", count: all.filter((c) => !!c.retrievalAt).length },
+    { label: "Reached transfer", count: all.filter((c) => !!c.transferAt).length },
+    { label: "Pregnancy confirmed", count: all.filter(isPregnancy).length },
+    { label: "Baby born", count: all.filter(isBirth).length },
+  ];
+  const top = Math.max(1, steps[0].count);
+  return steps.map((s, i) => ({
+    ...s,
+    pctOfTop: (s.count / top) * 100,
+    dropped: i === 0 ? 0 : steps[i - 1].count - s.count,
+    dropPct: i === 0 || !steps[i - 1].count ? 0 : ((steps[i - 1].count - s.count) / steps[i - 1].count) * 100,
+  }));
+}
+
+/** The average lab yield, which is what tells an embryologist anything. */
+export function labAverages(d: Data) {
+  const withEggs = done(d).filter((c) => (c.eggsRetrieved ?? 0) > 0);
+  const avg = (f: (c: Cycle) => number | undefined) => {
+    const v = withEggs.map(f).filter((x): x is number => typeof x === "number");
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+  };
+  return {
+    cycles: withEggs.length,
+    eggs: avg((c) => c.eggsRetrieved),
+    mature: avg((c) => c.matureEggs),
+    fertilised: avg((c) => c.fertilised),
+    blastocysts: avg((c) => c.blastocysts),
+    frozen: avg((c) => c.embryosFrozen),
+  };
+}
+
+/** How many embryos are sitting in storage, which is a bill and a duty. */
+export const embryosInStorage = (d: Data) =>
+  d.cycles.reduce((n, c) => n + (c.embryosFrozen ?? 0), 0);
+
+export const cycleStepIndex = (c: Cycle) => CYCLE_STEP_ORDER.indexOf(c.step);

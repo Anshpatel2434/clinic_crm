@@ -10,6 +10,10 @@ import {
   SOURCE_SHORT,
   Stage,
   STAGE_LABEL,
+  CycleOutcome,
+  CYCLE_OUTCOME_LABEL,
+  CycleType,
+  CYCLE_TYPE_LABEL,
 } from "@/lib/types";
 import { Pill } from "./base";
 
@@ -98,5 +102,41 @@ export function ApptStatusBadge({ status }: { status: AppointmentStatus }) {
     <Pill tone={tone as any} dot>
       {APPT_STATUS_LABEL[status]}
     </Pill>
+  );
+}
+
+// Cycle outcomes carry real weight, so they keep meaning in the colour: a
+// birth and a confirmed pregnancy are the two good results, a loss is red,
+// and everything else is a neutral fact rather than a judgement.
+const CYCLE_OUTCOME_TONE: Record<CycleOutcome, string> = {
+  ongoing: "bg-brand-50 text-brand-700",
+  cancelled: "bg-sunken text-ink-muted",
+  freeze_all: "bg-brand-50 text-brand-600",
+  not_pregnant: "bg-sunken text-ink-muted",
+  biochemical: "bg-warn-50 text-warn-700",
+  miscarriage: "bg-bad-50 text-bad-700",
+  clinical_pregnancy: "bg-good-50 text-good-700",
+  live_birth: "bg-good-100 text-good-800",
+};
+
+export function CycleOutcomeBadge({ outcome }: { outcome: CycleOutcome }) {
+  return (
+    <span
+      className={clsx(
+        "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-semibold",
+        CYCLE_OUTCOME_TONE[outcome]
+      )}
+    >
+      {CYCLE_OUTCOME_LABEL[outcome]}
+    </span>
+  );
+}
+
+/** The treatment kind — a label, not a status, so it stays quiet. */
+export function CycleTypeBadge({ type }: { type: CycleType }) {
+  return (
+    <span className="inline-flex items-center whitespace-nowrap rounded-md bg-ink/5 px-2 py-0.5 text-micro font-semibold uppercase tracking-wide text-ink-muted">
+      {CYCLE_TYPE_LABEL[type]}
+    </span>
   );
 }

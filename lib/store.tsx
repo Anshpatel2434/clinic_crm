@@ -25,6 +25,10 @@ import {
   WaMessage,
   CALL_OUTCOME_LABEL,
   STAGE_LABEL,
+  CycleOutcome,
+  CYCLE_STEP_ORDER,
+  CYCLE_STEP_LABEL,
+  CYCLE_OUTCOME_LABEL,
 } from "./types";
 import { buildSeed, CALLERS, makeLiveLead, SeedData } from "./seed";
 import { Loader } from "@/components/shell/Loader";
@@ -53,6 +57,9 @@ interface State extends SeedData {
 type Action =
   | { type: "tick"; now: number }
   | { type: "setRole"; role: Role }
+  | { type: "advanceCycle"; cycleId: string }
+  | { type: "cycleResult"; cycleId: string; outcome: CycleOutcome; betaValue?: number }
+  | { type: "logScan"; cycleId: string; follicles: number; endometrium: number }
   | { type: "signIn"; userId: string }
   | { type: "restoreSession"; userId: string }
   | { type: "signOut" }
@@ -95,6 +102,100 @@ function reducer(state: State, a: Action): State {
 
     case "setRole":
       return { ...state, role: a.role, currentUserId: ROLE_USER[a.role] };
+
+    // -- treatment cycles ---------------------------------------------------
+    case "advanceCycle": {
+      const c = state.cycles.find((x) => x.id === a.cycleId);
+      if (!c || c.outcome !== "ongoing") return state;
+      const i = CYCLE_STEP_ORDER.indexOf(c.step);
+      const next = CYCLE_STEP_ORDER[Math.min(i + 1, CYCLE_STEP_ORDER.length - 1)];
+      if (next === c.step) return state;
+      const at = new Date(state.now).toISOString();
+      const moved = { ...c, step: next };
+      return {
+        ...state,
+        seq: state.seq + 1,
+        cycles: state.cycles.map((x) => (x.id === c.id ? moved : x)),
+        cycleEvents: [
+          ...state.cycleEvents,
+          {
+            id: nid(state, "cev"),
+            cycleId: c.id,
+            leadId: c.leadId,
+            at,
+            kind: "step" as const,
+            summary: `Moved to ${CYCLE_STEP_LABEL[next].toLowerCase()}`,
+            userId: state.currentUserId,
+          },
+        ],
+        audit: [audit(state, `Moved a cycle to ${CYCLE_STEP_LABEL[next]}`, c.id), ...state.audit],
+      };
+    }
+
+    case "logScan": {
+      const c = state.cycles.find((x) => x.id === a.cycleId);
+      if (!c) return state;
+      const at = new Date(state.now).toISOString();
+      const day = Math.max(1, Math.floor((state.now - +new Date(c.startedAt)) / 86_400_000) + 1);
+      return {
+        ...state,
+        seq: state.seq + 1,
+        // A scan is what moves a cycle out of plain stimulation.
+        cycles: state.cycles.map((x) =>
+          x.id === c.id && x.step === "stimulation" ? { ...x, step: "monitoring" as const } : x
+        ),
+        cycleEvents: [
+          ...state.cycleEvents,
+          {
+            id: nid(state, "cev"),
+            cycleId: c.id,
+            leadId: c.leadId,
+            at,
+            kind: "scan" as const,
+            summary: `Day ${day} scan`,
+            userId: state.currentUserId,
+            follicles: a.follicles,
+            endometrium: a.endometrium,
+          },
+        ],
+      };
+    }
+
+    case "cycleResult": {
+      const c = state.cycles.find((x) => x.id === a.cycleId);
+      if (!c) return state;
+      const at = new Date(state.now).toISOString();
+      const ended =
+        a.outcome === "clinical_pregnancy" || a.outcome === "ongoing" ? undefined : at;
+      const done = {
+        ...c,
+        outcome: a.outcome,
+        step: "done" as const,
+        betaValue: a.betaValue ?? c.betaValue,
+        betaAt: a.betaValue !== undefined ? at : c.betaAt,
+        endedAt: ended,
+      };
+      return {
+        ...state,
+        seq: state.seq + 1,
+        cycles: state.cycles.map((x) => (x.id === c.id ? done : x)),
+        cycleEvents: [
+          ...state.cycleEvents,
+          {
+            id: nid(state, "cev"),
+            cycleId: c.id,
+            leadId: c.leadId,
+            at,
+            kind: "result" as const,
+            summary: CYCLE_OUTCOME_LABEL[a.outcome],
+            detail: a.betaValue !== undefined ? `Blood test read ${a.betaValue}.` : undefined,
+            userId: state.currentUserId,
+          },
+        ],
+        // The result is a clinical record, so it is audited like one.
+        audit: [audit(state, `Recorded a cycle result — ${CYCLE_OUTCOME_LABEL[a.outcome]}`, c.id), ...state.audit],
+      };
+    }
 
     case "signIn": {
       const u = state.users.find((x) => x.id === a.userId);

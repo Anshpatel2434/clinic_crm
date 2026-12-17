@@ -30,7 +30,7 @@ import { SOURCE_LABEL } from "@/lib/types";
 import { dateFull, num, pct, timeOf } from "@/lib/format";
 import { downloadCsv } from "@/lib/export";
 import { PageHeader } from "@/components/ui/layout";
-import { Button, Card, CardHead, EmptyState, Pill, Meter } from "@/components/ui/base";
+import { Button, Card, CardHead, EmptyState, Pill, MeterRow } from "@/components/ui/base";
 import { StatTile } from "@/components/ui/StatTile";
 import { ArcGauge, DailyLine, MonthlyBars } from "@/components/charts";
 import { ApptStatusBadge } from "@/components/ui/badges";
@@ -405,15 +405,15 @@ function RankList({
     return <p className="py-6 text-center text-caption text-ink-faint">{empty}</p>;
   }
   return (
-    <ul className="space-y-3.5">
+    <ul className="space-y-5">
       {ranked.slice(0, 5).map((r) => (
         <li key={r.key}>
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="truncate text-label font-medium text-ink">{r.name}</span>
-            <span className="shrink-0 text-label font-semibold tabular-nums text-ink">{num(r.value)}</span>
-          </div>
-          <Meter value={Math.max(3, (r.value / top) * 100)} thickness="sm" className="mt-1.5" />
-          <p className="mt-1.5 truncate text-caption text-ink-faint">{r.sub}</p>
+          <MeterRow
+            label={<span className="font-medium">{r.name}</span>}
+            value={Math.max(3, (r.value / top) * 100)}
+            figure={num(r.value)}
+            note={<span className="block truncate">{r.sub}</span>}
+          />
         </li>
       ))}
     </ul>

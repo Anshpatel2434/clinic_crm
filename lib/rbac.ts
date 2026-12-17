@@ -33,6 +33,7 @@ export type Permission =
   | "view.integrations"
   | "view.team"
   | "view.activity"
+  | "view.cycles"
   | "see.spend"
   | "see.clinical"
   | "do.export"
@@ -41,7 +42,8 @@ export type Permission =
   | "do.counsel"
   | "do.bookappt"
   | "do.markvisit"
-  | "do.changestage";
+  | "do.changestage"
+  | "do.cycle";
 
 const MATRIX: Record<Role, Permission[]> = {
   admin: [
@@ -50,6 +52,8 @@ const MATRIX: Record<Role, Permission[]> = {
     "view.integrations", "view.team", "view.activity",
     "see.spend", "see.clinical", "do.export", "do.assign", "do.logcall",
     "do.counsel", "do.bookappt", "do.markvisit", "do.changestage",
+    "view.cycles",
+    "do.cycle",
   ],
   manager: [
     "view.dashboard", "view.enquiries.all", "view.pipeline", "view.whatsapp",
@@ -57,6 +61,8 @@ const MATRIX: Record<Role, Permission[]> = {
     "view.integrations", "view.activity",
     "see.spend", "see.clinical", "do.export", "do.assign", "do.logcall",
     "do.bookappt", "do.changestage",
+    "view.cycles",
+    "do.cycle",
   ],
   caller: [
     "view.dashboard", "view.enquiries.own", "view.pipeline", "view.whatsapp",
@@ -67,6 +73,7 @@ const MATRIX: Record<Role, Permission[]> = {
     "view.dashboard", "view.enquiries.all", "view.pipeline", "view.whatsapp",
     "view.appointments", "view.patients",
     "see.clinical", "do.counsel", "do.bookappt", "do.changestage", "do.logcall",
+    "view.cycles",
   ],
   frontdesk: [
     "view.dashboard", "view.appointments", "view.patients", "view.whatsapp",

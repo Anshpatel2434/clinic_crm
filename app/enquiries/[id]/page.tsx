@@ -160,7 +160,13 @@ export default function LeadPage() {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* ---- left: work area ------------------------------------------ */}
+        {/* ---- left: work area ------------------------------------------
+            The rail used to stack four cards and ran to twice the height of
+            the work area, leaving the page ending in half a screen of white.
+            The two reference cards — who she is, where she came from — are
+            read, not worked in, so they sit under the work area as a pair.
+            That puts roughly the same amount on each side and the page ends
+            where the content does. */}
         <div className="min-w-0 xl:col-span-8">
           <Tabs<Tab>
             value={tab}
@@ -291,6 +297,45 @@ export default function LeadPage() {
               <Thread lead={lead} />
             </Card>
           )}
+
+          {/* The two cards that are only ever read, side by side. */}
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <Card>
+                <CardHead title="Their details" />
+                <div className="px-5 pb-5 pt-4">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+                    <Fact label="Age" value={lead.age ? `${lead.age} years` : "—"} />
+                    <Fact label="Partner's age" value={lead.partnerAge ? `${lead.partnerAge} years` : "—"} />
+                    <Fact label="Date of birth" value={lead.dob ? new Date(lead.dob).toLocaleDateString("en-IN") : "—"} />
+                    <Fact label="City" value={lead.city} />
+                    <Fact label="Email" value={lead.email ?? "Not given"} className="col-span-2" />
+                    <Fact label="WhatsApp consent" value={lead.consentWhatsapp ? "Given" : "Not given"} />
+                    <Fact label="MRD number" value={lead.mrd ?? "Given at booking"} />
+                  </dl>
+                </div>
+              </Card>
+              <Card>
+                <CardHead title="Where this enquiry came from" />
+                <div className="space-y-3 px-5 pb-5 pt-4">
+                  <div className="flex items-center gap-2">
+                    <SourceBadge source={lead.source} />
+                    <span className="text-caption text-ink-muted">{SOURCE_LABEL[lead.source]}</span>
+                  </div>
+                  {campaign ? (
+                    <dl className="space-y-3">
+                      <Fact label="Campaign" value={campaign.name} />
+                      <Fact label="Ad" value={ad?.name ?? "—"} />
+                      <Fact label="Platform" value={campaign.platform} />
+                    </dl>
+                  ) : (
+                    <Hint>Not from a paid ad, so there is no campaign to trace back to.</Hint>
+                  )}
+                  <p className="text-micro leading-relaxed text-ink-faint">
+                    Received {dateTime(lead.createdAt)}
+                  </p>
+                </div>
+              </Card>
+          </div>
         </div>
 
         {/* ---- right: at a glance ---------------------------------------- */}
@@ -319,42 +364,6 @@ export default function LeadPage() {
             </div>
           </Card>
 
-          <Card>
-            <CardHead title="Their details" />
-            <div className="px-5 pb-5 pt-4">
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-                <Fact label="Age" value={lead.age ? `${lead.age} years` : "—"} />
-                <Fact label="Partner's age" value={lead.partnerAge ? `${lead.partnerAge} years` : "—"} />
-                <Fact label="Date of birth" value={lead.dob ? new Date(lead.dob).toLocaleDateString("en-IN") : "—"} />
-                <Fact label="City" value={lead.city} />
-                <Fact label="Email" value={lead.email ?? "Not given"} className="col-span-2" />
-                <Fact label="WhatsApp consent" value={lead.consentWhatsapp ? "Given" : "Not given"} />
-                <Fact label="MRD number" value={lead.mrd ?? "Given at booking"} />
-              </dl>
-            </div>
-          </Card>
-
-          <Card>
-            <CardHead title="Where this enquiry came from" />
-            <div className="space-y-3 px-5 pb-5 pt-4">
-              <div className="flex items-center gap-2">
-                <SourceBadge source={lead.source} />
-                <span className="text-caption text-ink-muted">{SOURCE_LABEL[lead.source]}</span>
-              </div>
-              {campaign ? (
-                <dl className="space-y-3">
-                  <Fact label="Campaign" value={campaign.name} />
-                  <Fact label="Ad" value={ad?.name ?? "—"} />
-                  <Fact label="Platform" value={campaign.platform} />
-                </dl>
-              ) : (
-                <Hint>Not from a paid ad, so there is no campaign to trace back to.</Hint>
-              )}
-              <p className="text-micro leading-relaxed text-ink-faint">
-                Received {dateTime(lead.createdAt)}
-              </p>
-            </div>
-          </Card>
         </div>
       </div>
 

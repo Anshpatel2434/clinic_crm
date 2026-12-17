@@ -418,7 +418,7 @@ export function EmptyState({
  */
 function tickRail(pitch: number, width = 2) {
   return {
-    backgroundImage: `repeating-linear-gradient(to right, var(--line-strong) 0 ${width}px, transparent ${width}px ${pitch}px)`,
+    backgroundImage: `repeating-linear-gradient(to right, var(--line) 0 ${width}px, transparent ${width}px ${pitch}px)`,
   };
 }
 
@@ -495,6 +495,50 @@ export function Meter({
         )}
       </div>
       {end && <span className="shrink-0 text-caption font-medium text-ink-faint">{end}</span>}
+    </div>
+  );
+}
+
+/**
+ * A labelled bar, and the only way one should ever be drawn.
+ *
+ * Every list of bars in the product was spacing itself: its own gap above
+ * the rule, its own gap to the next row, its own place for the number. Set
+ * one at a time they came out tight and slightly different on every screen,
+ * and a rule with text crowding it from both sides is unreadable at a
+ * glance, which is the single thing a bar is for. The rhythm lives here
+ * now: label and figure on one line, air, the rule, air, the note.
+ */
+export function MeterRow({
+  label,
+  value,
+  figure,
+  note,
+  tone = "brand",
+  thickness = "sm",
+  className,
+}: {
+  label: React.ReactNode;
+  /** 0-100, what the rule fills to. */
+  value: number;
+  /** The number itself, read at the end of the label line. */
+  figure?: React.ReactNode;
+  /** The quiet line under the rule — counts, denominators, caveats. */
+  note?: React.ReactNode;
+  tone?: "brand" | "good" | "warn" | "bad";
+  thickness?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  return (
+    <div className={clsx("py-1", className)}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 truncate text-label text-ink">{label}</span>
+        {figure !== undefined && (
+          <span className="shrink-0 text-label font-semibold tabular-nums text-ink">{figure}</span>
+        )}
+      </div>
+      <Meter value={value} tone={tone} thickness={thickness} className="mt-2.5" />
+      {note !== undefined && <p className="mt-2 text-caption text-ink-faint">{note}</p>}
     </div>
   );
 }

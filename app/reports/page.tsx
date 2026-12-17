@@ -198,7 +198,7 @@ export default function ReportsPage() {
                   </span>
                   <span className="w-[86px] shrink-0 text-right">
                     <span className="block text-[14px] font-semibold text-ink">{pct(c.bookingRate)}</span>
-                    <Meter value={c.bookingRate} thickness="sm" tone="brand" className="mt-1" />
+                    <Meter value={c.bookingRate} thickness="sm" tone="brand" className="mt-2" />
                   </span>
                 </li>
               ))}

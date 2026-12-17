@@ -90,7 +90,7 @@ export function BookAppointmentModal({ lead, open, onClose }: { lead: Lead; open
     >
       <div className="space-y-6">
         <Field label="Which day?">
-          <div className="flex gap-2 overflow-x-auto scroll-thin pb-1">
+          <div className="rail gap-2 pb-1">
             {days.map((d) => {
               const on = d.offset === dayOffset;
               return (

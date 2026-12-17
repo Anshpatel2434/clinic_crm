@@ -143,20 +143,42 @@
 
   /* --- Scrollbars -------------------------------------------------------- */
 
-  .scroll-thin {
-    scrollbar-width: thin;
-    scrollbar-color: #d4dae5 transparent;
+  /**
+   * Scrollbars, everywhere, without asking.
+   *
+   * Two things were wrong before. It was opt-in, so anything that forgot
+   * the class got the Windows default. And it set `scrollbar-width`, which
+   * is the trap: the moment that property is present Chrome drops the
+   * ::-webkit-scrollbar rules entirely and draws the platform bar instead
+   * — on Windows that is the grey trough with an arrow button at each end.
+   * So the webkit rules stand alone, and `scrollbar-width` is handed only
+   * to browsers that have no webkit pseudo-elements to lose.
+   */
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
   }
-  .scroll-thin::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  .scroll-thin::-webkit-scrollbar-thumb {
+  *::-webkit-scrollbar-thumb {
     border-radius: 9999px;
-    background: #d4dae5;
+    background: #cdd5e2;
   }
-  .scroll-thin::-webkit-scrollbar-track {
+  *::-webkit-scrollbar-thumb:hover {
+    background: #b3bed0;
+  }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
     background: transparent;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #cdd5e2 transparent;
+    }
+  }
+
+  /** Kept as a name for "this scrolls", now that the styling is global. */
+  .scroll-thin {
+    overflow: auto;
   }
 
   /**

@@ -16,9 +16,12 @@ import { EmptyState, Button } from "@/components/ui/base";
  * One white sheet floating on a grey page, split into a sidebar and a
  * content column — the layout from the references.
  *
- * The sheet only floats from `sm` up. On a phone it fills the screen
- * edge to edge: a rounded card inset on a 375px viewport wastes the
- * width the content needs.
+ * The sheet only floats in the middle sizes. A phone gets it edge to
+ * edge, because a rounded card inset on a 375px viewport wastes the width
+ * the content needs — and so does a laptop, for the opposite reason: at
+ * 1366 or 1440 the inset and the corner radius eat the screen the work
+ * actually needs, and a 24px corner at that scale reads as decoration.
+ * Flat to the edges from `lg` up.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [menu, setMenu] = useState(false);
@@ -34,8 +37,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (!s.signedIn) return <LoginScreen />;
 
   return (
-    <div className="h-screen overflow-hidden bg-canvas p-0 sm:p-3 lg:p-4">
-      <div className="flex h-full min-h-0 overflow-hidden rounded-none bg-sheet sm:rounded-4xl sm:shadow-sheet">
+    <div className="h-screen overflow-hidden bg-canvas p-0 sm:p-3 lg:p-0">
+      <div className="flex h-full min-h-0 overflow-hidden rounded-none bg-sheet sm:rounded-4xl sm:shadow-sheet lg:rounded-none lg:shadow-none">
         <div className="hidden lg:block">
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         </div>
@@ -44,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Topbar onMenu={() => setMenu(true)} />
 
           <main className="scroll-thin min-h-0 flex-1 overflow-y-auto bg-sheet">
-            <div className="mx-auto w-full max-w-[1480px] px-4 py-5 lg:px-7 lg:py-7">
+            <div className="mx-auto w-full max-w-[1320px] px-4 py-5 lg:px-8 lg:py-7">
               {allowed ? (
                 children
               ) : (

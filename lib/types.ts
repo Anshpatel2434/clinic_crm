@@ -269,3 +269,182 @@ export interface Toast {
   tone: "brand" | "good" | "warn";
   href?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Treatment cycles — the clinical spine.
+//
+// A lead reaching "treatment" is where the old model stopped. In an IVF clinic
+// that is where the work actually starts: a cycle runs for weeks, is counted
+// in days from the first stimulation injection, and only ends months later
+// when there is a birth or there is not. Everything the clinic is judged on —
+// the success rate on the front page — is derived from these records, so each
+// one carries its own lab numbers and the patient's age at the time rather
+// than reading them off the patient record, which changes.
+// ---------------------------------------------------------------------------
+
+export type CycleType = "IVF" | "ICSI" | "IUI" | "FET";
+
+export const CYCLE_TYPE_LABEL: Record<CycleType, string> = {
+  IVF: "IVF",
+  ICSI: "ICSI",
+  IUI: "IUI",
+  FET: "Frozen transfer",
+};
+
+export const CYCLE_TYPE_HELP: Record<CycleType, string> = {
+  IVF: "Eggs and sperm put together in the lab",
+  ICSI: "A single sperm injected into each egg",
+  IUI: "Washed sperm placed in the womb",
+  FET: "An embryo frozen earlier, thawed and put back",
+};
+
+/** The steps a cycle moves through, in order. */
+export type CycleStep =
+  | "stimulation"
+  | "monitoring"
+  | "trigger"
+  | "retrieval"
+  | "lab"
+  | "transfer"
+  | "beta"
+  | "done";
+
+export const CYCLE_STEP_ORDER: CycleStep[] = [
+  "stimulation",
+  "monitoring",
+  "trigger",
+  "retrieval",
+  "lab",
+  "transfer",
+  "beta",
+  "done",
+];
+
+export const CYCLE_STEP_LABEL: Record<CycleStep, string> = {
+  stimulation: "Stimulation",
+  monitoring: "Monitoring scans",
+  trigger: "Trigger given",
+  retrieval: "Egg collection",
+  lab: "Fertilisation and culture",
+  transfer: "Embryo transfer",
+  beta: "Waiting on the blood test",
+  done: "Finished",
+};
+
+/** Short enough to sit under a step marker without truncating. */
+export const CYCLE_STEP_SHORT: Record<CycleStep, string> = {
+  stimulation: "Stimulation",
+  monitoring: "Scans",
+  trigger: "Trigger",
+  retrieval: "Collection",
+  lab: "Lab",
+  transfer: "Transfer",
+  beta: "Blood test",
+  done: "Done",
+};
+
+export const CYCLE_STEP_HELP: Record<CycleStep, string> = {
+  stimulation: "Daily injections have started.",
+  monitoring: "Scans are tracking how the follicles are growing.",
+  trigger: "The final injection is given, timed to the hour.",
+  retrieval: "Eggs are collected in theatre.",
+  lab: "The embryologist fertilises and grows the embryos.",
+  transfer: "An embryo is placed back in the womb.",
+  beta: "The two-week wait, ending in a blood test.",
+  done: "The cycle is closed and the result is recorded.",
+};
+
+/** Where a cycle ended up. Only `live_birth` counts as a success. */
+export type CycleOutcome =
+  | "ongoing"
+  | "cancelled"
+  | "freeze_all"
+  | "not_pregnant"
+  | "biochemical"
+  | "miscarriage"
+  | "clinical_pregnancy"
+  | "live_birth";
+
+export const CYCLE_OUTCOME_LABEL: Record<CycleOutcome, string> = {
+  ongoing: "Still going",
+  cancelled: "Cycle cancelled",
+  freeze_all: "All embryos frozen",
+  not_pregnant: "Not pregnant",
+  biochemical: "Early loss",
+  miscarriage: "Miscarriage",
+  clinical_pregnancy: "Pregnant — heartbeat seen",
+  live_birth: "Baby born",
+};
+
+export const CYCLE_OUTCOME_HELP: Record<CycleOutcome, string> = {
+  ongoing: "The cycle has not finished yet.",
+  cancelled: "Stopped before egg collection — usually a poor response.",
+  freeze_all: "No transfer this time; the embryos are in storage.",
+  not_pregnant: "The blood test was negative.",
+  biochemical: "The blood test was positive but the pregnancy did not hold.",
+  miscarriage: "A pregnancy was confirmed and then lost.",
+  clinical_pregnancy: "A heartbeat was seen on the scan.",
+  live_birth: "The pregnancy ended in a birth.",
+};
+
+/**
+ * The age bands the field reports in. Success falls off sharply with age, so a
+ * single clinic-wide number says almost nothing — these are the bands a
+ * patient can actually place herself in.
+ */
+export const AGE_BANDS = [
+  { key: "u30", label: "Under 30", min: 0, max: 29 },
+  { key: "30-34", label: "30 to 34", min: 30, max: 34 },
+  { key: "35-37", label: "35 to 37", min: 35, max: 37 },
+  { key: "38-40", label: "38 to 40", min: 38, max: 40 },
+  { key: "41-42", label: "41 to 42", min: 41, max: 42 },
+  { key: "43+", label: "43 and over", min: 43, max: 200 },
+] as const;
+
+export type Protocol = "Antagonist" | "Long agonist" | "Mild" | "Natural";
+
+export interface Cycle {
+  id: string;
+  leadId: string;
+  /** 1 for her first attempt here, 2 for the next, and so on. */
+  number: number;
+  type: CycleType;
+  protocol: Protocol;
+  doctor: string;
+  embryologist?: string;
+  /** Day 1 — the first stimulation injection. Day numbers count from here. */
+  startedAt: string;
+  step: CycleStep;
+  outcome: CycleOutcome;
+  /** Her age when the cycle started, kept here because a birthday moves. */
+  ageAtStart: number;
+  eggsRetrieved?: number;
+  matureEggs?: number;
+  fertilised?: number;
+  blastocysts?: number;
+  embryosTransferred?: number;
+  embryosFrozen?: number;
+  retrievalAt?: string;
+  transferAt?: string;
+  betaAt?: string;
+  betaValue?: number;
+  endedAt?: string;
+  cancelReason?: string;
+  note?: string;
+}
+
+export type CycleEventKind = "scan" | "medication" | "lab" | "step" | "note" | "result";
+
+export interface CycleEvent {
+  id: string;
+  cycleId: string;
+  leadId: string;
+  at: string;
+  kind: CycleEventKind;
+  summary: string;
+  detail?: string;
+  userId?: string;
+  /** Scan readings, the numbers a monitoring visit actually produces. */
+  follicles?: number;
+  endometrium?: number;
+}

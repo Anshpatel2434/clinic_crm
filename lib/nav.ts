@@ -10,6 +10,8 @@ import {
   ScrollText,
   Users,
   UserSquare2,
+  Activity,
+  Baby,
 } from "lucide-react";
 import { Permission } from "./rbac";
 
@@ -43,6 +45,7 @@ export const NAV: NavGroup[] = [
       { href: "/pipeline", label: "Pipeline", blurb: "Drag enquiries from first call to treatment", icon: Columns3, need: ["view.pipeline"] },
       { href: "/whatsapp", label: "WhatsApp", blurb: "Shared inbox and the bot", icon: MessageCircle, need: ["view.whatsapp"] },
       { href: "/appointments", label: "Appointments", blurb: "Today's clinic list", icon: CalendarDays, need: ["view.appointments"] },
+      { href: "/cycles", label: "Treatment cycles", blurb: "Every cycle running right now", icon: Activity, need: ["view.cycles"] },
     ],
   },
   {
@@ -52,6 +55,7 @@ export const NAV: NavGroup[] = [
       { href: "/patients", label: "Patient records", blurb: "MRD, history, and everything we have said", icon: UserSquare2, need: ["view.patients"] },
       { href: "/campaigns", label: "Campaigns", blurb: "What each Meta ad actually produced", icon: BarChart3, need: ["view.campaigns"] },
       { href: "/reports", label: "Reports", blurb: "Team performance and where enquiries drop off", icon: FileText, need: ["view.reports"] },
+      { href: "/outcomes", label: "Outcomes", blurb: "Success rates, by age and by treatment", icon: Baby, need: ["view.cycles"] },
       { href: "/integrations", label: "Connections", blurb: "Where the data comes from", icon: Plug, need: ["view.integrations"] },
       { href: "/team", label: "Team & access", blurb: "Who can see and do what", icon: Users, need: ["view.team"] },
       { href: "/activity", label: "Activity log", blurb: "Every action, with who and when", icon: ScrollText, need: ["view.activity"] },
