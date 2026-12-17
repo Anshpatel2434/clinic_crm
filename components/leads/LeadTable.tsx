@@ -66,19 +66,19 @@ export function LeadTable({
               <tr
                 key={l.id}
                 className={clsx(
-                  "group border-b border-line/70 transition-colors last:border-0 hover:bg-slate-50/80",
+                  "group border-b border-line transition-colors last:border-0 hover:bg-hover/80",
                   l.isNew && "bg-brand-50/50"
                 )}
               >
                 <td className="py-3 pl-5 pr-4">
                   <Link href={`/enquiries/${l.id}`} className="flex items-center gap-3">
-                    <Avatar initials={l.name.slice(0, 2).toUpperCase()} tone="bg-slate-300" size="sm" />
+                    <Avatar initials={l.name.slice(0, 2).toUpperCase()} tone="bg-ink-faint" size="sm" />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5">
-                        <span className="truncate text-[13.5px] font-medium text-ink group-hover:text-brand-700">{l.name}</span>
+                        <span className="truncate text-body font-medium text-ink group-hover:text-brand-700">{l.name}</span>
                         {l.isNew && <span className="rounded-full bg-brand-500 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-white">New</span>}
                       </span>
-                      <span className="block truncate text-[11.5px] text-ink-faint">
+                      <span className="block truncate text-micro text-ink-faint">
                         {l.phone}
                         {l.mrd && <span className="ml-1.5 font-medium text-ink-muted">{l.mrd}</span>}
                       </span>
@@ -96,21 +96,21 @@ export function LeadTable({
                     {caller ? (
                       <span className="flex items-center gap-2">
                         <Avatar initials={caller.initials} tone={caller.tone} size="xs" />
-                        <span className="truncate text-[12.5px] text-ink-muted">{caller.name}</span>
+                        <span className="truncate text-caption text-ink-muted">{caller.name}</span>
                       </span>
                     ) : (
-                      <span className="text-[12.5px] text-ink-faint">Not assigned yet</span>
+                      <span className="text-caption text-ink-faint">Not assigned yet</span>
                     )}
                   </td>
                 )}
                 <td className="px-4 py-3">
                   {(() => {
                     const t = touch.get(l.id);
-                    if (!t) return <span className="text-[12.5px] text-ink-faint">Not tried yet</span>;
+                    if (!t) return <span className="text-caption text-ink-faint">Not tried yet</span>;
                     return (
                       <span className="block">
-                        <span className="block whitespace-nowrap text-[12.5px] text-ink-muted">{ago(t.at, s.now)}</span>
-                        {!t.reached && <span className="block text-[11px] text-ink-faint">Not reached yet</span>}
+                        <span className="block whitespace-nowrap text-caption text-ink-muted">{ago(t.at, s.now)}</span>
+                        {!t.reached && <span className="block text-micro text-ink-faint">Not reached yet</span>}
                       </span>
                     );
                   })()}
@@ -118,18 +118,18 @@ export function LeadTable({
                 {!compact && (
                   <td className="px-4 py-3">
                     {l.nextFollowUpAt ? (
-                      <span className={clsx("whitespace-nowrap text-[12.5px] font-medium", overdue ? "text-bad-700" : "text-ink-muted")}>
+                      <span className={clsx("whitespace-nowrap text-caption font-medium", overdue ? "text-bad-700" : "text-ink-muted")}>
                         {dueIn(l.nextFollowUpAt, s.now)}
                       </span>
                     ) : (
-                      <span className="text-[12.5px] text-ink-faint">—</span>
+                      <span className="text-caption text-ink-faint">—</span>
                     )}
                   </td>
                 )}
                 <td className="py-3 pl-4 pr-5 text-right">
                   <Link
                     href={`/enquiries/${l.id}`}
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12.5px] font-medium text-ink-faint transition-colors group-hover:bg-brand-50 group-hover:text-brand-700"
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-caption font-medium text-ink-faint transition-colors group-hover:bg-brand-50 group-hover:text-brand-700"
                   >
                     Open <ChevronRight className="h-3.5 w-3.5" />
                   </Link>
@@ -145,7 +145,7 @@ export function LeadTable({
 
 function Th({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <th className={clsx("px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint", className)}>
+    <th className={clsx("px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint", className)}>
       {children}
     </th>
   );
@@ -155,14 +155,14 @@ function Th({ children, className }: { children: React.ReactNode; className?: st
 export function LeadMiniList({ leads, note }: { leads: Lead[]; note?: (l: Lead) => React.ReactNode }) {
   const { s } = useStore();
   return (
-    <ul className="divide-y divide-line/70">
+    <ul className="divide-y divide-line">
       {leads.map((l) => (
         <li key={l.id}>
-          <Link href={`/enquiries/${l.id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-slate-50">
-            <Avatar initials={l.name.slice(0, 2).toUpperCase()} tone="bg-slate-300" size="sm" />
+          <Link href={`/enquiries/${l.id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-hover">
+            <Avatar initials={l.name.slice(0, 2).toUpperCase()} tone="bg-ink-faint" size="sm" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-ink">{l.name}</span>
-              <span className="block truncate text-[11.5px] text-ink-faint">{note ? note(l) : l.phone}</span>
+              <span className="block truncate text-label font-medium text-ink">{l.name}</span>
+              <span className="block truncate text-micro text-ink-faint">{note ? note(l) : l.phone}</span>
             </span>
             <Phone className="h-3.5 w-3.5 shrink-0 text-ink-faint" />
           </Link>

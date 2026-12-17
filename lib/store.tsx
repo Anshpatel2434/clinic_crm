@@ -46,11 +46,16 @@ interface State extends SeedData {
   liveFeed: boolean;
   botPaused: string[]; // leadIds where a human has taken over
   seq: number;
+  /** Nobody sees a patient record until they have picked a staff login. */
+  signedIn: boolean;
 }
 
 type Action =
   | { type: "tick"; now: number }
   | { type: "setRole"; role: Role }
+  | { type: "signIn"; userId: string }
+  | { type: "restoreSession"; userId: string }
+  | { type: "signOut" }
   | { type: "reset"; now: number }
   | { type: "toast"; toast: Toast }
   | { type: "dismissToast"; id: string }
@@ -91,12 +96,33 @@ function reducer(state: State, a: Action): State {
     case "setRole":
       return { ...state, role: a.role, currentUserId: ROLE_USER[a.role] };
 
+    case "signIn": {
+      const u = state.users.find((x) => x.id === a.userId);
+      if (!u) return state;
+      // The sign-in is itself an audited event: the quotation promises every
+      // login is recorded, so it has to land in the same log as everything else.
+      const next = { ...state, signedIn: true, role: u.role, currentUserId: u.id };
+      return { ...next, audit: [audit(next, "Signed in", u.name), ...state.audit] };
+    }
+
+    // A refresh resumes the session that is already open; it is not a fresh
+    // login, so it writes no audit entry. Only "signIn" does that.
+    case "restoreSession": {
+      const u = state.users.find((x) => x.id === a.userId);
+      if (!u) return state;
+      return { ...state, signedIn: true, role: u.role, currentUserId: u.id };
+    }
+
+    case "signOut":
+      return { ...state, signedIn: false, toasts: [] };
+
     case "reset": {
       const fresh = buildSeed(a.now);
       return {
         ...fresh,
         role: state.role,
         currentUserId: state.currentUserId,
+        signedIn: state.signedIn,
         toasts: [],
         liveFeed: state.liveFeed,
         botPaused: [],
@@ -451,7 +477,14 @@ function reducer(state: State, a: Action): State {
 
     // -- someone types an enquiry in by hand (walk-in, phone call) ----------
     case "addLead": {
-      const at = new Date(state.now).toISOString();
+      // `state.now` is the display clock, and it only ticks every 30 seconds so
+      // that "2 hours ago" stays honest without re-rendering constantly. It is
+      // the wrong thing to stamp a new record with: the live feed stamps with
+      // the real clock, so a hand-entered enquiry could be dated behind
+      // enquiries that arrived before it and sink down a newest-first list.
+      // Take the real clock, and pull the display clock along with it.
+      const nowMs = Math.max(state.now, Date.now());
+      const at = new Date(nowMs).toISOString();
       const existing = state.leads.find(
         (l) => l.phone.replace(/\D/g, "").slice(-10) === a.input.phone.replace(/\D/g, "").slice(-10)
       );
@@ -459,6 +492,7 @@ function reducer(state: State, a: Action): State {
       if (existing) {
         return {
           ...state,
+          now: nowMs,
           seq: state.seq + 1,
           activities: [
             ...state.activities,
@@ -503,7 +537,7 @@ function reducer(state: State, a: Action): State {
         callerId: caller,
         consentWhatsapp: true,
         isNew: true,
-        nextFollowUpAt: new Date(state.now + 2 * 60 * 60 * 1000).toISOString(),
+        nextFollowUpAt: new Date(nowMs + 2 * 60 * 60 * 1000).toISOString(),
       };
 
       const acts: Activity[] = [
@@ -513,6 +547,7 @@ function reducer(state: State, a: Action): State {
 
       return {
         ...state,
+        now: nowMs,
         seq: state.seq + 3,
         leads: [lead, ...state.leads],
         activities: [...state.activities, ...acts],
@@ -563,6 +598,9 @@ interface Ctx {
 
 const StoreCtx = createContext<Ctx | null>(null);
 
+/** Only the signed-in user id is kept between visits. */
+const SESSION_KEY = "khushi-crm.session";
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [state, dispatch] = useReducer(reducer, null, (): State => {
@@ -575,10 +613,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       liveFeed: true,
       botPaused: [],
       seq: 0,
+      signedIn: false,
     };
   });
 
-  useEffect(() => setMounted(true), []);
+  // Who is signed in survives a refresh. Nothing else does, and nothing
+  // else should: the demo data is rebuilt on every load, so persisting a
+  // lead id or a filter would point at records that no longer exist. Only
+  // the user id is stored, and it is checked against the staff list before
+  // it is trusted.
+  useEffect(() => {
+    try {
+      const id = window.localStorage.getItem(SESSION_KEY);
+      if (id) dispatch({ type: "restoreSession", userId: id });
+    } catch {
+      // private mode, or storage is full or blocked — just show the login
+    }
+    setMounted(true);
+  }, []);
+
+  // Mirror the session out. Runs after mount so it never clobbers the stored
+  // id with the signed-out initial state during hydration.
+  useEffect(() => {
+    if (!mounted) return;
+    try {
+      if (state.signedIn) window.localStorage.setItem(SESSION_KEY, state.currentUserId);
+      else window.localStorage.removeItem(SESSION_KEY);
+    } catch {
+      // not being able to remember the login is not worth breaking the app
+    }
+  }, [mounted, state.signedIn, state.currentUserId]);
 
   // keep "2 hours ago" honest
   useEffect(() => {

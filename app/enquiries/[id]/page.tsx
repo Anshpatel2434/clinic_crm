@@ -30,7 +30,8 @@ import { LOST_REASONS, Stage, STAGE_HELP, STAGE_LABEL, STAGE_ORDER, SOURCE_LABEL
 import { ago, dateFull, dateTime, dueIn, timeOf } from "@/lib/format";
 import { Avatar, Button, Card, CardHead, EmptyState, Hint, Pill } from "@/components/ui/base";
 import { Fact, SectionLabel, Tabs } from "@/components/ui/layout";
-import { ApptStatusBadge, SourceBadge, StageBadge, STAGE_DOT } from "@/components/ui/badges";
+import { ApptStatusBadge, OutcomeBadge, SourceBadge, StageBadge, STAGE_DOT } from "@/components/ui/badges";
+import { CallRecording } from "@/components/leads/CallRecording";
 import { Timeline } from "@/components/leads/Timeline";
 import { CallModal } from "@/components/leads/CallModal";
 import { CounsellingPanel } from "@/components/leads/Counselling";
@@ -82,7 +83,7 @@ export default function LeadPage() {
 
   return (
     <>
-      <Link href="/enquiries" className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-ink">
+      <Link href="/enquiries" className="mb-4 inline-flex items-center gap-1.5 text-caption font-medium text-ink-muted transition-colors hover:text-ink">
         <ArrowLeft className="h-3.5 w-3.5" /> All enquiries
       </Link>
 
@@ -93,11 +94,11 @@ export default function LeadPage() {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink">{lead.name}</h1>
+              <h1 className="text-h2 font-semibold leading-tight tracking-[-0.02em] text-ink">{lead.name}</h1>
               {lead.mrd && <Pill tone="dark">{lead.mrd}</Pill>}
               {lead.isNew && <Pill tone="brand" dot>Just arrived</Pill>}
             </div>
-            <p className="mt-1 text-[13px] text-ink-muted">
+            <p className="mt-1 text-label text-ink-muted">
               {lead.phone}
               <span className="mx-2 text-line">·</span>
               {lead.city}
@@ -113,7 +114,7 @@ export default function LeadPage() {
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <StageBadge stage={lead.stage} />
               <SourceBadge source={lead.source} />
-              <span className="text-[12px] text-ink-faint">Enquired {ago(lead.createdAt, s.now)}</span>
+              <span className="text-caption text-ink-faint">Enquired {ago(lead.createdAt, s.now)}</span>
             </div>
           </div>
 
@@ -143,15 +144,15 @@ export default function LeadPage() {
         <div
           className={clsx(
             "flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t px-5 py-3",
-            overdue ? "border-bad-500/20 bg-bad-50" : "border-line bg-slate-50"
+            overdue ? "border-bad-500/20 bg-bad-50" : "border-line bg-sunken"
           )}
         >
-          <span className={clsx("text-[12px] font-semibold uppercase tracking-wider", overdue ? "text-bad-700" : "text-ink-faint")}>
+          <span className={clsx("text-caption font-semibold uppercase tracking-wider", overdue ? "text-bad-700" : "text-ink-faint")}>
             What happens next
           </span>
-          <span className={clsx("text-[13px]", overdue ? "font-medium text-bad-700" : "text-ink-muted")}>{nextStep}</span>
+          <span className={clsx("text-label", overdue ? "font-medium text-bad-700" : "text-ink-muted")}>{nextStep}</span>
           {lead.nextFollowUpAt && (
-            <span className={clsx("ml-auto text-[12.5px] font-medium", overdue ? "text-bad-700" : "text-ink-muted")}>
+            <span className={clsx("ml-auto text-caption font-medium", overdue ? "text-bad-700" : "text-ink-muted")}>
               {dueIn(lead.nextFollowUpAt, s.now)}
             </span>
           )}
@@ -178,7 +179,7 @@ export default function LeadPage() {
             <Card>
               <CardHead
                 title="Everything that has happened"
-                hint="Calls, messages, counselling and appointments, newest first. Nothing is lost when work passes between people."
+                hint="Newest first. Nothing is lost between teams."
                 right={
                   <Button size="sm" icon={Plus} onClick={() => setNoting(true)}>
                     Add a note
@@ -207,9 +208,29 @@ export default function LeadPage() {
                 />
                 <div className="px-5 pb-5 pt-4">
                   {calls.length === 0 ? (
-                    <EmptyState icon={PhoneCall} title="No calls yet" body="Press Call now to dial through the clinic's line. The outcome is written onto the record for you." />
+                    <EmptyState icon={PhoneCall} title="No calls yet" body="Press Call now to dial. The outcome is saved for you." />
                   ) : (
-                    <Timeline items={calls} />
+                    <ul className="space-y-3">
+                      {calls.map((c) => {
+                        const by = s.users.find((u) => u.id === c.userId);
+                        return (
+                          <li key={c.id} className="rounded-2xl border border-line p-3.5">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-label font-medium text-ink">{c.summary}</p>
+                                <p className="mt-0.5 text-caption text-ink-faint">
+                                  {by ? `${by.name} · ` : ""}
+                                  {new Date(c.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                                </p>
+                              </div>
+                              {c.outcome && <OutcomeBadge outcome={c.outcome} />}
+                            </div>
+                            {c.detail && <p className="mt-2 text-caption leading-relaxed text-ink-muted">{c.detail}</p>}
+                            <CallRecording call={c} />
+                          </li>
+                        );
+                      })}
+                    </ul>
                   )}
                 </div>
               </Card>
@@ -222,7 +243,7 @@ export default function LeadPage() {
             <Card>
               <CardHead
                 title="Appointments"
-                hint="Every visit booked for this patient, and whether they came."
+                hint="Every visit booked, and whether they came."
                 right={
                   can(s.role, "do.bookappt") && (
                     <Button size="sm" variant="primary" icon={CalendarPlus} onClick={() => setBooking(true)}>
@@ -233,18 +254,18 @@ export default function LeadPage() {
               />
               <div className="px-5 pb-5 pt-4">
                 {appts.length === 0 ? (
-                  <EmptyState icon={CalendarPlus} title="Nothing booked yet" body="When you book, the patient gets a WhatsApp confirmation straight away." />
+                  <EmptyState icon={CalendarPlus} title="Nothing booked yet" body="The patient gets a WhatsApp confirmation straight away." />
                 ) : (
-                  <ul className="divide-y divide-line/70">
+                  <ul className="divide-y divide-line">
                     {appts.map((a) => (
                       <li key={a.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                         <span className="w-[112px] shrink-0">
-                          <span className="block text-[13px] font-semibold text-ink">{dateFull(a.at)}</span>
-                          <span className="block text-[11.5px] text-ink-faint">{timeOf(a.at)}</span>
+                          <span className="block text-label font-semibold text-ink">{dateFull(a.at)}</span>
+                          <span className="block text-micro text-ink-faint">{timeOf(a.at)}</span>
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[13px] font-medium text-ink">{a.kind}</span>
-                          <span className="block text-[11.5px] text-ink-faint">{a.doctor}{a.note ? ` · ${a.note}` : ""}</span>
+                          <span className="block text-label font-medium text-ink">{a.kind}</span>
+                          <span className="block text-micro text-ink-faint">{a.doctor}{a.note ? ` · ${a.note}` : ""}</span>
                         </span>
                         <ApptStatusBadge status={a.status} />
                         {can(s.role, "do.markvisit") && ["booked", "confirmed"].includes(a.status) && (
@@ -318,7 +339,7 @@ export default function LeadPage() {
             <div className="space-y-3 px-5 pb-5 pt-4">
               <div className="flex items-center gap-2">
                 <SourceBadge source={lead.source} />
-                <span className="text-[12.5px] text-ink-muted">{SOURCE_LABEL[lead.source]}</span>
+                <span className="text-caption text-ink-muted">{SOURCE_LABEL[lead.source]}</span>
               </div>
               {campaign ? (
                 <dl className="space-y-3">
@@ -329,7 +350,7 @@ export default function LeadPage() {
               ) : (
                 <Hint>Not from a paid ad, so there is no campaign to trace back to.</Hint>
               )}
-              <p className="text-[11.5px] leading-relaxed text-ink-faint">
+              <p className="text-micro leading-relaxed text-ink-faint">
                 Received {dateTime(lead.createdAt)}
               </p>
             </div>
@@ -382,10 +403,10 @@ function JourneyRail({ lead }: { lead: ReturnType<typeof leadById> }) {
               {done ? <Check className="h-3 w-3" strokeWidth={3} /> : <span className={clsx("h-1.5 w-1.5 rounded-full", STAGE_DOT[st])} />}
             </span>
             <div className="min-w-0 flex-1">
-              <p className={clsx("text-[13px] font-medium leading-tight", current ? "text-brand-700" : done ? "text-ink" : "text-ink-faint")}>
+              <p className={clsx("text-label font-medium leading-tight", current ? "text-brand-700" : done ? "text-ink" : "text-ink-faint")}>
                 {STAGE_LABEL[st]}
               </p>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-faint">
+              <p className="mt-0.5 text-micro leading-snug text-ink-faint">
                 {done && at ? dateTime(at) : STAGE_HELP[st]}
               </p>
             </div>
@@ -393,9 +414,9 @@ function JourneyRail({ lead }: { lead: ReturnType<typeof leadById> }) {
         );
       })}
       {lead.stage === "lost" && (
-        <li className="mt-1 rounded-xl bg-slate-100 px-3.5 py-3">
-          <p className="text-[13px] font-medium text-ink">Closed — not proceeding</p>
-          <p className="mt-0.5 text-[11.5px] text-ink-faint">
+        <li className="mt-1 rounded-xl bg-track px-3.5 py-3">
+          <p className="text-label font-medium text-ink">Closed — not proceeding</p>
+          <p className="mt-0.5 text-micro text-ink-faint">
             {LOST_REASONS.find((r) => r.value === lead.lostReason)?.label ?? lead.lostReason ?? "No reason recorded"}
           </p>
         </li>
@@ -411,16 +432,16 @@ function PersonRow({ label, user, empty }: { label: string; user?: { name: strin
         <>
           <Avatar initials={user.initials} tone={user.tone} size="sm" />
           <span className="min-w-0">
-            <span className="block truncate text-[13px] font-medium text-ink">{user.name}</span>
-            <span className="block truncate text-[11.5px] text-ink-faint">{label} · {user.title}</span>
+            <span className="block truncate text-label font-medium text-ink">{user.name}</span>
+            <span className="block truncate text-micro text-ink-faint">{label} · {user.title}</span>
           </span>
         </>
       ) : (
         <>
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-ink-faint">—</span>
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-track text-ink-faint">—</span>
           <span className="min-w-0">
-            <span className="block text-[13px] text-ink-faint">{empty}</span>
-            <span className="block text-[11.5px] text-ink-faint">{label}</span>
+            <span className="block text-label text-ink-faint">{empty}</span>
+            <span className="block text-micro text-ink-faint">{label}</span>
           </span>
         </>
       )}
@@ -461,7 +482,7 @@ function MoveStageModal({ lead, open, onClose }: { lead: NonNullable<ReturnType<
       open={open}
       onClose={onClose}
       title="Move to another stage"
-      hint="The time of the move is recorded, so the reports always know how long each step took."
+      hint="The time is recorded, so reports know how long each step took."
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -546,7 +567,7 @@ function NoteModal({ lead, open, onClose }: { lead: NonNullable<ReturnType<typeo
       open={open}
       onClose={onClose}
       title="Add a note"
-      hint="Anything the rest of the team should know about this patient."
+      hint="Anything the team should know."
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>

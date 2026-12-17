@@ -63,7 +63,7 @@ export default function AppointmentsPage() {
     <>
       <PageHeader
         title="Appointments"
-        subtitle="The clinic list for each day. Mark people in as they arrive — the rest of the system updates itself."
+        subtitle="The clinic list for each day. Mark people in as they arrive."
         actions={
           <div className="flex items-center gap-1.5">
             <Button size="sm" icon={ChevronLeft} onClick={() => setOffset((o) => o - 1)} className="!px-2.5">
@@ -88,7 +88,7 @@ export default function AppointmentsPage() {
                 onClick={() => setOffset(d.offset)}
                 className={clsx(
                   "flex w-[92px] shrink-0 flex-col items-center rounded-2xl border px-2 py-3 transition-all",
-                  on ? "border-brand-400 bg-brand-50 ring-2 ring-brand-500/15" : "border-line bg-white hover:border-slate-300"
+                  on ? "border-brand-400 bg-brand-50 ring-2 ring-brand-500/15" : "border-line bg-white hover:border-line-strong"
                 )}
               >
                 <span className={clsx("text-[10.5px] font-semibold uppercase tracking-wide", on ? "text-brand-700" : today ? "text-brand-600" : "text-ink-faint")}>
@@ -97,7 +97,7 @@ export default function AppointmentsPage() {
                 <span className={clsx("mt-0.5 text-[18px] font-semibold leading-none", on ? "text-brand-900" : "text-ink")}>
                   {new Date(d.start).getDate()}
                 </span>
-                <span className={clsx("mt-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold", d.count ? (on ? "bg-brand-500 text-white" : "bg-slate-100 text-ink-muted") : "text-ink-faint")}>
+                <span className={clsx("mt-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold", d.count ? (on ? "bg-brand-500 text-white" : "bg-track text-ink-muted") : "text-ink-faint")}>
                   {d.count ? `${d.count} booked` : "free"}
                 </span>
               </button>
@@ -124,11 +124,11 @@ export default function AppointmentsPage() {
             <EmptyState
               icon={CalendarDays}
               title="No appointments on this day"
-              body="Bookings made from an enquiry or by the front desk will appear here."
+              body="New bookings will appear here."
               action={<Button href="/enquiries" variant="primary">Go to enquiries</Button>}
             />
           ) : (
-            <ul className="divide-y divide-line/70">
+            <ul className="divide-y divide-line">
               {appts.map((a) => {
                 const lead = s.leads.find((l) => l.id === a.leadId)!;
                 const past = +new Date(a.at) < s.now;
@@ -140,14 +140,14 @@ export default function AppointmentsPage() {
                         <Clock className="h-3.5 w-3.5 shrink-0 text-ink-faint" />
                         {timeOf(a.at)}
                       </span>
-                      <span className="mt-0.5 text-[11px] text-ink-faint">{past ? "Past" : "Upcoming"}</span>
+                      <span className="mt-0.5 text-micro text-ink-faint">{past ? "Past" : "Upcoming"}</span>
                     </div>
 
                     <Link href={`/enquiries/${a.leadId}`} className="flex min-w-[220px] flex-1 items-center gap-3">
-                      <Avatar initials={lead.name.slice(0, 2).toUpperCase()} tone="bg-slate-300" size="sm" />
+                      <Avatar initials={lead.name.slice(0, 2).toUpperCase()} tone="bg-ink-faint" size="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate text-[13.5px] font-medium text-ink hover:text-brand-700">{lead.name}</span>
-                        <span className="block truncate text-[11.5px] text-ink-faint">
+                        <span className="block truncate text-body font-medium text-ink hover:text-brand-700">{lead.name}</span>
+                        <span className="block truncate text-micro text-ink-faint">
                           {lead.phone}
                           {lead.mrd && ` · ${lead.mrd}`}
                         </span>
@@ -155,8 +155,8 @@ export default function AppointmentsPage() {
                     </Link>
 
                     <div className="min-w-[170px]">
-                      <p className="text-[12.5px] font-medium text-ink">{a.kind}</p>
-                      <p className="text-[11.5px] text-ink-faint">{a.doctor}</p>
+                      <p className="text-caption font-medium text-ink">{a.kind}</p>
+                      <p className="text-micro text-ink-faint">{a.doctor}</p>
                     </div>
 
                     <div className="hidden xl:block">
@@ -178,13 +178,13 @@ export default function AppointmentsPage() {
                         </Button>
                       </div>
                     ) : (
-                      <span className="text-[11.5px] text-ink-faint">
+                      <span className="text-micro text-ink-faint">
                         {a.status === "visited" ? "Moved to clinic visit done" : a.status === "no_show" ? "Caller will follow up" : ""}
                       </span>
                     )}
 
                     {a.note && (
-                      <p className="w-full rounded-lg bg-slate-50 px-3 py-2 text-[12px] text-ink-muted">
+                      <p className="w-full rounded-lg bg-sunken px-3 py-2 text-caption text-ink-muted">
                         <span className="font-semibold text-ink">Note:</span> {a.note}
                       </p>
                     )}
@@ -196,7 +196,7 @@ export default function AppointmentsPage() {
         </div>
       </Card>
 
-      <p className="mt-3 flex items-center gap-1.5 px-1 text-[12px] text-ink-faint">
+      <p className="mt-3 flex items-center gap-1.5 px-1 text-caption text-ink-faint">
         <MessageCircle className="h-3.5 w-3.5" />
         Everyone booked gets a WhatsApp confirmation when the appointment is made, and a reminder the day before.
       </p>
@@ -212,8 +212,8 @@ function Mini({ label, value, tone }: { label: string; value: number; tone: "neu
     bad: "bg-white text-bad-700",
   };
   return (
-    <div className={clsx("rounded-2xl border border-line/70 p-4 shadow-card", tones[tone])}>
-      <p className="text-[12px] font-medium text-ink-muted">{label}</p>
+    <div className={clsx("rounded-2xl border border-line p-4 shadow-card", tones[tone])}>
+      <p className="text-caption font-medium text-ink-muted">{label}</p>
       <p className="mt-1 text-[24px] font-semibold leading-none tracking-tight">{value}</p>
     </div>
   );

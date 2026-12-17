@@ -69,7 +69,7 @@ export default function ReportsPage() {
     <>
       <PageHeader
         title="Reports"
-        subtitle="Where enquiries drop off, who is converting them, and why the rest say no."
+        subtitle="Where enquiries drop off, and who converts them."
         actions={
           <>
             <div className="inline-flex rounded-full border border-line bg-white p-0.5">
@@ -77,7 +77,7 @@ export default function ReportsPage() {
                 <button
                   key={p}
                   onClick={() => setPeriod(p)}
-                  className={clsx("rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors", period === p ? "bg-ink text-white" : "text-ink-muted hover:text-ink")}
+                  className={clsx("rounded-full px-3.5 py-1.5 text-caption font-medium transition-colors", period === p ? "bg-ink text-white" : "text-ink-muted hover:text-ink")}
                 >
                   {p === "all" ? "All time" : `Last ${p} days`}
                 </button>
@@ -93,13 +93,13 @@ export default function ReportsPage() {
         <Card className="xl:col-span-7">
           <CardHead
             title="Where enquiries drop off"
-            hint="Out of every 100 people who enquire, how many reach each step."
+            hint="Out of every 100 enquiries."
             right={<Pill tone="neutral">{num(leads.length)} enquiries</Pill>}
           />
           <div className="px-5 pb-5 pt-5">
             <FunnelBars rows={funnel} />
             {biggestDrop && biggestDrop.dropped > 0 && (
-              <p className="mt-5 rounded-xl bg-warn-50 px-4 py-3 text-[12.5px] leading-relaxed text-warn-700">
+              <p className="mt-5 rounded-xl bg-warn-50 px-4 py-3 text-caption leading-relaxed text-warn-700">
                 The biggest loss is at <strong>{biggestDrop.label}</strong> — {biggestDrop.dropped} people stop here, which is{" "}
                 {pct(biggestDrop.dropPct)} of everyone who made it to the step before.
               </p>
@@ -109,10 +109,10 @@ export default function ReportsPage() {
 
         {/* lost reasons --------------------------------------------- */}
         <Card className="xl:col-span-5">
-          <CardHead title="Why people say no" hint="Recorded by the caller or counsellor when an enquiry is closed." />
+          <CardHead title="Why people say no" hint="Recorded when an enquiry is closed." />
           <div className="px-5 pb-5 pt-5">
             {lost.length === 0 ? (
-              <p className="py-8 text-center text-[13px] text-ink-faint">Nothing has been marked as not proceeding yet.</p>
+              <p className="py-8 text-center text-label text-ink-faint">Nothing has been marked as not proceeding yet.</p>
             ) : (
               <RankedBars rows={lost.map((r) => ({ label: r.label, value: r.count, sub: `${pct(r.pct)} of closed enquiries` }))} />
             )}
@@ -124,7 +124,7 @@ export default function ReportsPage() {
       <Card className="mt-4">
         <CardHead
           title="Callers"
-          hint="Ranked by patients won. Contact rate is the share of their enquiries they have actually spoken to."
+          hint="Ranked by patients won."
           right={
             callers[0] && (
               <Pill tone="good">
@@ -149,14 +149,14 @@ export default function ReportsPage() {
             </thead>
             <tbody>
               {callers.map((c, i) => (
-                <tr key={c.user.id} className="border-b border-line/70 last:border-0 hover:bg-slate-50/80">
+                <tr key={c.user.id} className="border-b border-line last:border-0 hover:bg-hover/80">
                   <Td className="pl-5">
                     <span className="flex items-center gap-3">
-                      <span className="w-4 text-[12px] font-semibold text-ink-faint">{i + 1}</span>
+                      <span className="w-4 text-caption font-semibold text-ink-faint">{i + 1}</span>
                       <Avatar initials={c.user.initials} tone={c.user.tone} size="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-medium text-ink">{c.user.name}</span>
-                        <span className="block truncate text-[11px] text-ink-faint">{c.user.shift}</span>
+                        <span className="block truncate text-label font-medium text-ink">{c.user.name}</span>
+                        <span className="block truncate text-micro text-ink-faint">{c.user.shift}</span>
                       </span>
                     </span>
                   </Td>
@@ -164,15 +164,15 @@ export default function ReportsPage() {
                   <Td className="text-right">{c.calls}</Td>
                   <Td>
                     <span className="flex items-center gap-2">
-                      <Meter value={c.contactRate} tone={c.contactRate > 60 ? "good" : c.contactRate > 40 ? "brand" : "warn"} className="w-20" />
-                      <span className="text-[12.5px] font-medium text-ink">{pct(c.contactRate)}</span>
+                      <Meter value={c.contactRate} thickness="sm" tone={c.contactRate > 60 ? "good" : c.contactRate > 40 ? "brand" : "warn"} className="w-20" />
+                      <span className="text-caption font-medium text-ink">{pct(c.contactRate)}</span>
                     </span>
                   </Td>
                   <Td className="text-right">{c.appointments}</Td>
                   <Td className="text-right font-semibold">{c.treatments}</Td>
                   <Td className="text-right text-ink-muted">{duration(c.avgCallSec)}</Td>
                   <Td className="pr-5 text-right">
-                    {c.overdue > 0 ? <Pill tone="bad">{c.overdue} late</Pill> : <span className="text-[12px] text-ink-faint">None</span>}
+                    {c.overdue > 0 ? <Pill tone="bad">{c.overdue} late</Pill> : <span className="text-caption text-ink-faint">None</span>}
                   </Td>
                 </tr>
               ))}
@@ -184,21 +184,21 @@ export default function ReportsPage() {
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* counsellors ---------------------------------------------- */}
         <Card className="xl:col-span-5">
-          <CardHead title="Counsellors" hint="How many pre-counselling sessions turn into a booked appointment." />
+          <CardHead title="Counsellors" hint="Sessions that led to a booking." />
           <div className="mt-2">
-            <ul className="divide-y divide-line/70">
+            <ul className="divide-y divide-line">
               {counsellors.map((c) => (
                 <li key={c.user.id} className="flex items-center gap-3 px-5 py-3.5">
                   <Avatar initials={c.user.initials} tone={c.user.tone} size="sm" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-ink">{c.user.name}</span>
-                    <span className="block text-[11.5px] text-ink-faint">
+                    <span className="block truncate text-label font-medium text-ink">{c.user.name}</span>
+                    <span className="block text-micro text-ink-faint">
                       {c.sessions} sessions · {c.bookings} booked · {c.treatments} started treatment
                     </span>
                   </span>
                   <span className="w-[86px] shrink-0 text-right">
                     <span className="block text-[14px] font-semibold text-ink">{pct(c.bookingRate)}</span>
-                    <Meter value={c.bookingRate} tone="brand" className="mt-1" />
+                    <Meter value={c.bookingRate} thickness="sm" tone="brand" className="mt-1" />
                   </span>
                 </li>
               ))}
@@ -208,7 +208,7 @@ export default function ReportsPage() {
 
         {/* sources --------------------------------------------------- */}
         <Card className="xl:col-span-7">
-          <CardHead title="Which channels actually convert" hint="Enquiries are only useful if they end in treatment. This compares both." />
+          <CardHead title="Channels that convert" />
           <div className="mt-2 overflow-x-auto scroll-thin">
             <table className="w-full min-w-[520px] border-collapse text-left">
               <thead>
@@ -222,15 +222,15 @@ export default function ReportsPage() {
               </thead>
               <tbody>
                 {sources.map((r) => (
-                  <tr key={r.source} className="border-b border-line/70 last:border-0">
+                  <tr key={r.source} className="border-b border-line last:border-0">
                     <Td className="pl-5 font-medium">{SOURCE_LABEL[r.source]}</Td>
                     <Td className="text-right">{r.leads}</Td>
                     <Td className="text-right">{r.appointments}</Td>
                     <Td className="text-right font-semibold">{r.treatments}</Td>
                     <Td className="pr-5">
                       <span className="flex items-center gap-2">
-                        <Meter value={r.rate * 4} tone={r.rate > 15 ? "good" : "brand"} className="w-16" />
-                        <span className="text-[12.5px] font-medium text-ink">{pct(r.rate, 1)}</span>
+                        <Meter value={r.rate * 4} thickness="sm" tone={r.rate > 15 ? "good" : "brand"} className="w-16" />
+                        <span className="text-caption font-medium text-ink">{pct(r.rate, 1)}</span>
                       </span>
                     </Td>
                   </tr>
@@ -242,7 +242,7 @@ export default function ReportsPage() {
       </div>
 
       <Card className="mt-4">
-        <CardHead title="The last two weeks" hint="Enquiries received each day, against calls made by the team." />
+        <CardHead title="The last two weeks" hint="Against calls made by the team." />
         <div className="px-3 pb-4 pt-4">
           <DailyLine data={daily} />
         </div>
@@ -252,8 +252,8 @@ export default function ReportsPage() {
 }
 
 function Th({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <th className={clsx("px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint", className)}>{children}</th>;
+  return <th className={clsx("px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint", className)}>{children}</th>;
 }
 function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={clsx("px-4 py-3 text-[13px] text-ink", className)}>{children}</td>;
+  return <td className={clsx("px-4 py-3 text-label text-ink", className)}>{children}</td>;
 }

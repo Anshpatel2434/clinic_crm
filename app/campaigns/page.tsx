@@ -69,11 +69,11 @@ export default function CampaignsPage() {
     <>
       <PageHeader
         title="Campaign results"
-        subtitle="What each Facebook and Instagram campaign actually produced — not clicks, but patients."
+        subtitle="What each campaign produced — patients, not clicks."
         actions={can(s.role, "do.export") && <Button icon={Download} onClick={exportRows}>Export</Button>}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile featured label="Spent on ads" value={inr(h.spend, { compact: true })} icon={Wallet} note="Across all Meta campaigns" />
         <StatTile label="Enquiries from ads" value={num(metaLeads.length)} icon={Users} note={`${pct((metaLeads.length / Math.max(1, leads.length)) * 100)} of all enquiries`} />
         <StatTile label="Cost per enquiry" value={inr(h.costPerLead)} icon={Megaphone} note="Ad spend ÷ enquiries received" />
@@ -83,7 +83,7 @@ export default function CampaignsPage() {
       {best && (
         <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-good-500/20 bg-good-50 px-4 py-3">
           <Pill tone="good" dot>Best value</Pill>
-          <p className="text-[13px] text-good-700">
+          <p className="text-label text-good-700">
             <strong>{best.name}</strong> brings a patient for {inr(best.costPerTreatment)} — {best.treatments} treatments from {best.leads} enquiries.
           </p>
         </div>
@@ -92,7 +92,7 @@ export default function CampaignsPage() {
       <Card className="mt-4">
         <CardHead
           title="Every campaign, ad set and ad"
-          hint="Click a row to open it up. Click the enquiry count to see the actual people it brought in."
+          hint="Click a campaign to see its ad sets and ads."
         />
         <div className="mt-3 overflow-x-auto scroll-thin">
           <table className="w-full min-w-[980px] border-collapse text-left">
@@ -115,7 +115,7 @@ export default function CampaignsPage() {
                 const sets = isOpen ? adSetRows(s, leads, c.id) : [];
                 return (
                   <Fragment key={c.id}>
-                    <tr className="border-b border-line/70 bg-white transition-colors hover:bg-slate-50/80">
+                    <tr className="border-b border-line bg-white transition-colors hover:bg-hover/80">
                       <Td className="pl-5">
                         <button onClick={() => toggle(c.id, open, setOpen)} className="flex items-center gap-2 text-left">
                           {isOpen ? <ChevronDown className="h-4 w-4 text-ink-faint" /> : <ChevronRight className="h-4 w-4 text-ink-faint" />}
@@ -123,8 +123,8 @@ export default function CampaignsPage() {
                             {c.platform === "Instagram" ? <Instagram className="h-3.5 w-3.5" /> : <Facebook className="h-3.5 w-3.5" />}
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate text-[13px] font-medium text-ink">{c.name}</span>
-                            <span className="block text-[11px] text-ink-faint">
+                            <span className="block truncate text-label font-medium text-ink">{c.name}</span>
+                            <span className="block text-micro text-ink-faint">
                               {c.platform} · {c.status}
                             </span>
                           </span>
@@ -159,11 +159,11 @@ export default function CampaignsPage() {
                         const ads = setOpenNow ? adRows(s, leads, as.id) : [];
                         return (
                           <Fragment key={as.id}>
-                            <tr className="border-b border-line/70 bg-slate-50/60">
+                            <tr className="border-b border-line bg-sunken/60">
                               <Td className="pl-[52px]">
                                 <button onClick={() => toggle(as.id, openSet, setOpenSet)} className="flex items-center gap-2 text-left">
                                   {setOpenNow ? <ChevronDown className="h-3.5 w-3.5 text-ink-faint" /> : <ChevronRight className="h-3.5 w-3.5 text-ink-faint" />}
-                                  <span className="text-[12.5px] text-ink-muted">{as.name}</span>
+                                  <span className="text-caption text-ink-muted">{as.name}</span>
                                 </button>
                               </Td>
                               {can(s.role, "see.spend") && <Td className="text-right text-ink-muted">{inr(as.spend, { compact: true })}</Td>}
@@ -182,22 +182,22 @@ export default function CampaignsPage() {
 
                             {setOpenNow &&
                               ads.map((ad) => (
-                                <tr key={ad.id} className="border-b border-line/70 bg-slate-50/30">
+                                <tr key={ad.id} className="border-b border-line bg-sunken/30">
                                   <Td className="pl-[84px]">
-                                    <span className="text-[12px] text-ink-faint">{ad.name}</span>
+                                    <span className="text-caption text-ink-faint">{ad.name}</span>
                                   </Td>
-                                  {can(s.role, "see.spend") && <Td className="text-right text-[12px] text-ink-faint">{inr(ad.spend, { compact: true })}</Td>}
-                                  <Td className="text-right text-[12px]">
+                                  {can(s.role, "see.spend") && <Td className="text-right text-caption text-ink-faint">{inr(ad.spend, { compact: true })}</Td>}
+                                  <Td className="text-right text-caption">
                                     <button onClick={() => setDrill(ad)} className="text-brand-600 hover:underline">
                                       {ad.leads}
                                     </button>
                                   </Td>
-                                  <Td className="text-right text-[12px] text-ink-faint">{ad.contacted}</Td>
-                                  <Td className="text-right text-[12px] text-ink-faint">{ad.appointments}</Td>
-                                  <Td className="text-right text-[12px] text-ink-faint">{ad.visits}</Td>
-                                  <Td className="text-right text-[12px] text-ink-faint">{ad.treatments}</Td>
-                                  {can(s.role, "see.spend") && <Td className="text-right text-[12px] text-ink-faint">{ad.leads ? inr(ad.costPerLead) : "—"}</Td>}
-                                  {can(s.role, "see.spend") && <Td className="pr-5 text-right text-[12px] text-ink-faint">{ad.treatments ? inr(ad.costPerTreatment) : "—"}</Td>}
+                                  <Td className="text-right text-caption text-ink-faint">{ad.contacted}</Td>
+                                  <Td className="text-right text-caption text-ink-faint">{ad.appointments}</Td>
+                                  <Td className="text-right text-caption text-ink-faint">{ad.visits}</Td>
+                                  <Td className="text-right text-caption text-ink-faint">{ad.treatments}</Td>
+                                  {can(s.role, "see.spend") && <Td className="text-right text-caption text-ink-faint">{ad.leads ? inr(ad.costPerLead) : "—"}</Td>}
+                                  {can(s.role, "see.spend") && <Td className="pr-5 text-right text-caption text-ink-faint">{ad.treatments ? inr(ad.costPerTreatment) : "—"}</Td>}
                                 </tr>
                               ))}
                           </Fragment>
@@ -225,9 +225,9 @@ export default function CampaignsPage() {
 }
 
 function Th({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <th className={clsx("px-3 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint", className)}>{children}</th>;
+  return <th className={clsx("px-3 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint", className)}>{children}</th>;
 }
 
 function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={clsx("px-3 py-3 text-[13px] text-ink", className)}>{children}</td>;
+  return <td className={clsx("px-3 py-3 text-label text-ink", className)}>{children}</td>;
 }

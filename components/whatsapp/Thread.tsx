@@ -59,12 +59,20 @@ export function Thread({ lead, compact }: { lead: Lead; compact?: boolean }) {
       {!compact && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <div className="flex items-center gap-2">
-            <span className={clsx("inline-flex h-7 w-7 items-center justify-center rounded-full", botOn ? "bg-brand-50 text-brand-600" : "bg-slate-100 text-ink-faint")}>
+            <span className={clsx("inline-flex h-7 w-7 items-center justify-center rounded-full", botOn ? "bg-brand-50 text-brand-600" : "bg-track text-ink-faint")}>
               {botOn ? <Bot className="h-3.5 w-3.5" /> : <User2 className="h-3.5 w-3.5" />}
             </span>
             <div>
-              <p className="text-[12.5px] font-semibold text-ink">{botOn ? "Bot is answering" : "You have taken over"}</p>
-              <p className="text-[11px] text-ink-faint">{botOn ? "It replies instantly and books slots" : "The bot will stay quiet on this chat"}</p>
+              <p className="text-caption font-semibold text-ink">{botOn ? "Bot is answering" : "You have taken over"}</p>
+              {/* The quotation sells a bot that answers at any hour in three
+                  languages. If the screen never says so, the claim is
+                  invisible — so the language it is replying in is named here,
+                  on the chat where it is actually doing it. */}
+              <p className="text-micro text-ink-faint">
+                {botOn
+                  ? `Replying in ${lead.language}, day or night · Gujarati, Hindi and English`
+                  : "The bot will stay quiet on this chat"}
+              </p>
             </div>
           </div>
           <div className="w-[190px]">
@@ -75,7 +83,7 @@ export function Thread({ lead, compact }: { lead: Lead; compact?: boolean }) {
 
       <div className={clsx("scroll-thin min-h-0 flex-1 overflow-y-auto bg-[#F6F6F2] px-4 py-4 grid-faint", compact && "max-h-[360px]")}>
         {msgs.length === 0 ? (
-          <EmptyState icon={MessageCircle} title="No messages yet" body="Anything sent to the clinic's WhatsApp number will show up here." />
+          <EmptyState icon={MessageCircle} title="No messages yet" body="Messages to the clinic will show up here." />
         ) : (
           <>
             {grouped.map((g) => (
@@ -85,7 +93,7 @@ export function Thread({ lead, compact }: { lead: Lead; compact?: boolean }) {
                 </div>
                 {g.items.map((m) => {
                   const out = m.direction === "out";
-                  const author = m.author === "bot" ? "Bot" : m.author === "staff" ? s.users.find((u) => u.id === m.userId)?.name ?? "Clinic" : lead.name;
+                  const author = m.author === "bot" ? `Bot · ${lead.language}` : m.author === "staff" ? s.users.find((u) => u.id === m.userId)?.name ?? "Clinic" : lead.name;
                   return (
                     <div key={m.id} className={clsx("mb-2 flex", out ? "justify-end" : "justify-start")}>
                       <div
@@ -101,7 +109,7 @@ export function Thread({ lead, compact }: { lead: Lead; compact?: boolean }) {
                             {m.templateName && <span className="rounded bg-white/70 px-1.5 py-px font-medium text-ink-faint">template</span>}
                           </p>
                         )}
-                        <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{m.text}</p>
+                        <p className="whitespace-pre-wrap text-label leading-relaxed text-ink">{m.text}</p>
                         <p className={clsx("mt-1 text-right text-[10px]", out ? "text-[#4a6b3f]" : "text-ink-faint")}>{timeOf(m.at)}</p>
                       </div>
                     </div>
@@ -116,23 +124,23 @@ export function Thread({ lead, compact }: { lead: Lead; compact?: boolean }) {
 
       <div className="border-t border-line bg-white p-3">
         {showTemplates && (
-          <div className="mb-2 space-y-1.5 rounded-xl border border-line bg-slate-50 p-2">
+          <div className="mb-2 space-y-1.5 rounded-xl border border-line bg-sunken p-2">
             <p className="px-1.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint">Saved replies</p>
             {TEMPLATES.map((t) => (
               <button
                 key={t.name}
                 onClick={() => setDraft(t.text)}
-                className="block w-full rounded-lg bg-white px-3 py-2 text-left text-[12.5px] text-ink-muted transition-colors hover:bg-brand-50 hover:text-brand-900"
+                className="block w-full rounded-lg bg-white px-3 py-2 text-left text-caption text-ink-muted transition-colors hover:bg-brand-50 hover:text-brand-900"
               >
                 <span className="block font-semibold text-ink">{t.name}</span>
-                <span className="line-clamp-1 block text-[11.5px] text-ink-faint">{t.text}</span>
+                <span className="line-clamp-1 block text-micro text-ink-faint">{t.text}</span>
               </button>
             ))}
           </div>
         )}
 
         {!lead.consentWhatsapp ? (
-          <div className="rounded-xl bg-warn-50 px-3.5 py-2.5 text-[12.5px] text-warn-700">
+          <div className="rounded-xl bg-warn-50 px-3.5 py-2.5 text-caption text-warn-700">
             This patient has not agreed to WhatsApp messages, so nothing can be sent to them here.
           </div>
         ) : (
@@ -158,7 +166,7 @@ export function Thread({ lead, compact }: { lead: Lead; compact?: boolean }) {
               }}
               rows={1}
               placeholder="Write a message…"
-              className="max-h-28 min-h-[40px] flex-1 resize-none rounded-2xl border border-line px-4 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-ink-faint focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              className="max-h-28 min-h-[40px] flex-1 resize-none rounded-2xl border border-line px-4 py-2.5 text-label leading-relaxed text-ink placeholder:text-ink-faint focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
             />
             <Button variant="primary" icon={Send} onClick={() => send(draft)} disabled={!draft.trim()} className="h-10 w-10 !px-0">
               <span className="sr-only">Send</span>

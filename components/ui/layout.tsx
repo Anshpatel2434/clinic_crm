@@ -19,18 +19,23 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h1>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted">{subtitle}</p>
+          <h1 className="text-display text-ink">{title}</h1>
+          <p className="mt-1.5 text-body text-ink-muted">{subtitle}</p>
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {/* Full width below `sm` so a control can stretch to fill the row
+            instead of sitting at a fixed width with dead space beside it. */}
+        {actions && (
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{actions}</div>
+        )}
       </div>
-      {children && <div className="mt-4">{children}</div>}
+      {children && <div className="mt-5">{children}</div>}
     </div>
   );
 }
 
+/** Filter tabs. The selected one goes solid dark, as in the reference nav. */
 export function Tabs<T extends string>({
   value,
   onChange,
@@ -43,7 +48,7 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={clsx("flex items-center gap-1 overflow-x-auto scroll-thin", className)}>
+    <div className={clsx("scroll-thin flex items-center gap-1.5 overflow-x-auto pb-0.5", className)}>
       {tabs.map((t) => {
         const on = value === t.value;
         const Icon = t.icon;
@@ -52,14 +57,23 @@ export function Tabs<T extends string>({
             key={t.value}
             onClick={() => onChange(t.value)}
             className={clsx(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors focus-ring",
-              on ? "bg-ink text-white" : "text-ink-muted hover:bg-slate-100 hover:text-ink"
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-label transition-colors duration-150 focus-ring",
+              on
+                ? "bg-ink text-white"
+                : "border border-line bg-sheet text-ink-muted hover:border-line-strong hover:text-ink"
             )}
           >
             {Icon && <Icon className="h-3.5 w-3.5" strokeWidth={2} />}
             {t.label}
             {t.count !== undefined && t.count > 0 && (
-              <span className={clsx("rounded-full px-1.5 text-[10.5px] font-semibold", on ? "bg-white/20" : "bg-slate-100 text-ink-faint")}>{t.count}</span>
+              <span
+                className={clsx(
+                  "rounded-full px-1.5 text-[10.5px] font-semibold",
+                  on ? "bg-white/20 text-white" : "bg-sunken text-ink-faint"
+                )}
+              >
+                {t.count}
+              </span>
             )}
           </button>
         );
@@ -70,20 +84,45 @@ export function Tabs<T extends string>({
 
 /** A labelled fact. Used on every detail screen so information always
  *  reads the same way. */
-export function Fact({ label, value, className }: { label: string; value: React.ReactNode; className?: string }) {
+export function Fact({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={clsx("min-w-0", className)}>
-      <dt className="text-[11.5px] font-medium uppercase tracking-wide text-ink-faint">{label}</dt>
-      <dd className="mt-0.5 truncate text-[13.5px] font-medium text-ink">{value || "—"}</dd>
+      <dt className="overline">{label}</dt>
+      <dd className="mt-1 truncate text-label text-ink">{value || "—"}</dd>
     </div>
   );
 }
 
-export function SectionLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+export function SectionLabel({
+  children,
+  right,
+}: {
+  children: React.ReactNode;
+  right?: React.ReactNode;
+}) {
   return (
     <div className="mb-2.5 flex items-center justify-between">
-      <h4 className="text-[11.5px] font-semibold uppercase tracking-wider text-ink-faint">{children}</h4>
+      <h4 className="overline">{children}</h4>
       {right}
     </div>
   );
+}
+
+/** The card-grid row every screen lays its content out on. */
+export function Grid({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <div className={clsx("grid gap-4", className)}>{children}</div>;
 }

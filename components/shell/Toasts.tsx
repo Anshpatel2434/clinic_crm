@@ -35,15 +35,15 @@ export function Toasts() {
             <span
               className={clsx(
                 "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                t.tone === "brand" ? "bg-brand-50 text-brand-600 animate-pulse-ring" : t.tone === "good" ? "bg-good-50 text-good-700" : "bg-warn-50 text-warn-700"
+                t.tone === "brand" ? "bg-brand-50 text-brand-600" : t.tone === "good" ? "bg-good-50 text-good-700" : "bg-warn-50 text-warn-700"
               )}
             >
               <Icon className="h-4 w-4" strokeWidth={2.2} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold leading-snug text-ink">{t.title}</span>
-              {t.body && <span className="mt-0.5 block text-[12px] leading-snug text-ink-faint">{t.body}</span>}
-              {t.href && <span className="mt-1.5 block text-[12px] font-semibold text-brand-600">Open it →</span>}
+              <span className="block text-label font-semibold leading-snug text-ink">{t.title}</span>
+              {t.body && <span className="mt-0.5 block text-caption leading-snug text-ink-faint">{t.body}</span>}
+              {t.href && <span className="mt-1.5 block text-caption font-semibold text-brand-600">Open it →</span>}
             </span>
             <button
               onClick={(e) => {
@@ -51,7 +51,7 @@ export function Toasts() {
                 e.stopPropagation();
                 dispatch({ type: "dismissToast", id: t.id });
               }}
-              className="-mr-1 -mt-1 shrink-0 rounded-full p-1 text-ink-faint hover:bg-slate-100 hover:text-ink"
+              className="-mr-1 -mt-1 shrink-0 rounded-full p-1 text-ink-faint hover:bg-hover hover:text-ink"
               aria-label="Dismiss"
             >
               <X className="h-3.5 w-3.5" />

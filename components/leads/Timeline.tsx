@@ -33,14 +33,18 @@ const ICON: Record<ActivityKind, typeof PhoneCall> = {
   consent: FileText,
 };
 
+// Blue for everything the clinic did, WhatsApp green only where the message
+// genuinely came from WhatsApp, and the product's green for a stage move.
+// The icon already says which kind of event this is; the chip does not need
+// to say it a second time in a different hue.
 const TONE: Partial<Record<ActivityKind, string>> = {
   lead_created: "bg-brand-50 text-brand-600",
-  call: "bg-indigo-50 text-indigo-600",
+  call: "bg-brand-50 text-brand-700",
   whatsapp_in: "bg-[#25D366]/15 text-[#0b7a3d]",
   whatsapp_out: "bg-[#25D366]/15 text-[#0b7a3d]",
-  counselling: "bg-violet-50 text-violet-600",
-  appointment: "bg-amber-50 text-amber-700",
-  appointment_status: "bg-teal-50 text-teal-700",
+  counselling: "bg-brand-50 text-brand-700",
+  appointment: "bg-brand-100 text-brand-800",
+  appointment_status: "bg-brand-100 text-brand-900",
   stage_change: "bg-good-50 text-good-700",
 };
 
@@ -53,7 +57,7 @@ export function Timeline({ items, dense }: { items: Activity[]; dense?: boolean 
   const { s } = useStore();
 
   if (items.length === 0) {
-    return <EmptyState icon={FileText} title="Nothing has happened yet" body="Calls, messages and appointments will appear here as they happen." />;
+    return <EmptyState icon={FileText} title="Nothing has happened yet" body="Calls and messages will appear here." />;
   }
 
   return (
@@ -65,29 +69,29 @@ export function Timeline({ items, dense }: { items: Activity[]; dense?: boolean 
         return (
           <li key={a.id} className="relative flex gap-3 pb-4 last:pb-0">
             {!last && <span className="absolute left-[15px] top-9 h-[calc(100%-1.75rem)] w-px bg-line" />}
-            <span className={clsx("relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full", TONE[a.kind] ?? "bg-slate-100 text-ink-muted")}>
+            <span className={clsx("relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full", TONE[a.kind] ?? "bg-track text-ink-muted")}>
               <Icon className="h-3.5 w-3.5" strokeWidth={2.1} />
             </span>
 
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <p className="text-[13px] font-medium leading-snug text-ink">{a.summary}</p>
-                <time className="shrink-0 text-[11.5px] text-ink-faint" title={dateTime(a.at)}>
+                <p className="text-label font-medium leading-snug text-ink">{a.summary}</p>
+                <time className="shrink-0 text-micro text-ink-faint" title={dateTime(a.at)}>
                   {ago(a.at, s.now)}
                 </time>
               </div>
 
               {a.detail && !dense && (
-                <p className="mt-1 rounded-lg bg-slate-50 px-3 py-2 text-[12.5px] leading-relaxed text-ink-muted">{a.detail}</p>
+                <p className="mt-1 rounded-lg bg-sunken px-3 py-2 text-caption leading-relaxed text-ink-muted">{a.detail}</p>
               )}
 
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 {a.outcome && <OutcomeBadge outcome={a.outcome} />}
                 {a.durationSec !== undefined && a.durationSec > 0 && (
-                  <span className="text-[11.5px] text-ink-faint">Call lasted {duration(a.durationSec)}</span>
+                  <span className="text-micro text-ink-faint">Call lasted {duration(a.durationSec)}</span>
                 )}
                 {who && (
-                  <span className="inline-flex items-center gap-1.5 text-[11.5px] text-ink-faint">
+                  <span className="inline-flex items-center gap-1.5 text-micro text-ink-faint">
                     <Avatar initials={who.initials} tone={who.tone} size="xs" />
                     {who.name}
                   </span>

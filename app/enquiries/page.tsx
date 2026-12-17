@@ -10,7 +10,7 @@ import { Source, SOURCE_LABEL, Stage, STAGE_LABEL, STAGE_ORDER } from "@/lib/typ
 import { downloadCsv } from "@/lib/export";
 import { PageHeader } from "@/components/ui/layout";
 import { Button, Card, Pill } from "@/components/ui/base";
-import { FilterChips, SearchInput, Select } from "@/components/ui/form";
+import { FilterBar, FilterChips, SearchInput, Select } from "@/components/ui/form";
 import { LeadTable } from "@/components/leads/LeadTable";
 import { NewEnquiryModal } from "@/components/leads/NewEnquiryModal";
 
@@ -124,22 +124,26 @@ function Enquiries() {
             ]}
           />
 
-          <div className="flex flex-wrap items-center gap-2">
-            <SearchInput value={q} onChange={setQ} placeholder="Search by name, phone, MRD or city" className="w-full max-w-[320px]" />
+          <FilterBar
+            search={
+              <SearchInput value={q} onChange={setQ} placeholder="Search name, phone, MRD or city" />
+            }
+          >
             <Select
               value={source}
               onChange={setSource}
               placeholder="Any channel"
-              className="w-[180px]"
+              className="sm:w-[170px]"
               options={(Object.keys(SOURCE_LABEL) as Source[]).map((k) => ({ value: k, label: SOURCE_LABEL[k] }))}
             />
             {can(s.role, "view.enquiries.all") && (
-              <Select value={owner} onChange={setOwner} placeholder="Anyone on the team" className="w-[200px]" options={ownerOptions} />
+              <Select value={owner} onChange={setOwner} placeholder="Anyone" className="sm:w-[190px]" options={ownerOptions} />
             )}
             {(source || owner || q) && (
               <Button
                 size="sm"
                 variant="ghost"
+                className="col-span-2 sm:col-auto"
                 onClick={() => {
                   setSource("");
                   setOwner("");
@@ -149,13 +153,13 @@ function Enquiries() {
                 Clear filters
               </Button>
             )}
-            <span className="ml-auto hidden items-center gap-2 sm:flex">
+            <span className="ml-auto hidden items-center gap-2 lg:flex">
               <Filter className="h-3.5 w-3.5 text-ink-faint" />
               <Pill tone="neutral">
                 {rows.length} of {all.length}
               </Pill>
             </span>
-          </div>
+          </FilterBar>
         </div>
       </PageHeader>
 
@@ -168,7 +172,7 @@ function Enquiries() {
       </Card>
 
       {rows.length > 0 && (
-        <p className="mt-3 flex items-center gap-1.5 px-1 text-[12px] text-ink-faint">
+        <p className="mt-3 flex items-center gap-1.5 px-1 text-caption text-ink-faint">
           <Users2 className="h-3.5 w-3.5" />
           Showing {rows.length} {rows.length === 1 ? "person" : "people"}. Click any row to open their full record.
         </p>

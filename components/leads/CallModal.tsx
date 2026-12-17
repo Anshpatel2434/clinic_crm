@@ -101,13 +101,13 @@ export function CallModal({ lead, open, onClose }: { lead: Lead; open: boolean; 
     >
       {phase !== "wrapup" ? (
         <div className="space-y-5">
-          <div className="flex flex-col items-center rounded-2xl bg-slate-50 py-8">
-            <span className={clsx("relative inline-flex h-20 w-20 items-center justify-center rounded-full bg-brand-500 text-white", phase === "dialling" && "animate-pulse-ring")}>
+          <div className="flex flex-col items-center rounded-2xl bg-sunken py-8">
+            <span className={clsx("relative inline-flex h-20 w-20 items-center justify-center rounded-full bg-brand-500 text-white", phase === "dialling" && "ring-4 ring-brand-500/20 animate-pulse")}>
               <PhoneCall className="h-7 w-7" strokeWidth={2} />
             </span>
-            <p className="mt-4 text-[15px] font-semibold text-ink">{lead.name}</p>
-            <p className="text-[13px] text-ink-faint">{lead.phone}</p>
-            <p className="mt-3 text-[13px] font-medium text-brand-600">
+            <p className="mt-4 text-h3 font-semibold text-ink">{lead.name}</p>
+            <p className="text-label text-ink-faint">{lead.phone}</p>
+            <p className="mt-3 text-label font-medium text-brand-600">
               {phase === "dialling" ? "Dialling through Jio SIP…" : `Connected · ${duration(secs)}`}
             </p>
             {phase === "live" && (
@@ -123,14 +123,14 @@ export function CallModal({ lead, open, onClose }: { lead: Lead; open: boolean; 
           <div className="rounded-2xl border border-line p-4">
             <div className="mb-2.5 flex items-center gap-2">
               <Waves className="h-3.5 w-3.5 text-brand-600" />
-              <h4 className="text-[12px] font-semibold uppercase tracking-wider text-ink-faint">What to say</h4>
+              <h4 className="text-caption font-semibold uppercase tracking-wider text-ink-faint">What to say</h4>
               <Pill tone="brand">{lead.language}</Pill>
             </div>
             <ol className="space-y-2">
               {script.map((line, i) => (
                 <li key={i} className="flex gap-2.5">
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10.5px] font-semibold text-ink-muted">{i + 1}</span>
-                  <p className="text-[13px] leading-relaxed text-ink-muted">{line}</p>
+                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-track text-[10.5px] font-semibold text-ink-muted">{i + 1}</span>
+                  <p className="text-label leading-relaxed text-ink-muted">{line}</p>
                 </li>
               ))}
             </ol>
@@ -138,8 +138,8 @@ export function CallModal({ lead, open, onClose }: { lead: Lead; open: boolean; 
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-            <span className="text-[13px] text-ink-muted">Call length</span>
+          <div className="flex items-center justify-between rounded-xl bg-sunken px-4 py-3">
+            <span className="text-label text-ink-muted">Call length</span>
             <span className="text-[14px] font-semibold text-ink">{duration(secs)}</span>
           </div>
 
@@ -165,7 +165,7 @@ export function CallModal({ lead, open, onClose }: { lead: Lead; open: boolean; 
           </Field>
 
           {outcome === "not_interested" && (
-            <p className="rounded-xl bg-warn-50 px-3.5 py-3 text-[12.5px] leading-relaxed text-warn-700">
+            <p className="rounded-xl bg-warn-50 px-3.5 py-3 text-caption leading-relaxed text-warn-700">
               Saving this will close the enquiry and move it to <strong>Not proceeding</strong>. It stays on the record and still counts in the reports.
             </p>
           )}

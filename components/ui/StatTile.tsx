@@ -6,9 +6,16 @@ import { LucideIcon } from "lucide-react";
 import { Delta } from "./base";
 
 /**
- * The stat tile from the reference design. One tile per idea:
- * a plain-English label, the number, how it compares, and a tappable
- * explanation of what it means.
+ * The KPI card from the references.
+ *
+ *   label ................... icon chip
+ *   28px number   ↑4.9%
+ *   Last month: 2345
+ *
+ * One tile holds one idea: what it is, the number, how it moved, and what it
+ * is being compared against. The first tile of a row can be `featured`, which
+ * fills it with the brand gradient — the reference uses that to say "this is
+ * the number the screen is about".
  */
 export function StatTile({
   label,
@@ -18,6 +25,7 @@ export function StatTile({
   compareLabel,
   delta,
   deltaSuffix,
+  deltaInvert,
   featured,
   href,
   note,
@@ -29,6 +37,7 @@ export function StatTile({
   compareLabel?: string;
   delta?: number;
   deltaSuffix?: string;
+  deltaInvert?: boolean;
   featured?: boolean;
   href?: string;
   note?: string;
@@ -36,50 +45,65 @@ export function StatTile({
   const body = (
     <div
       className={clsx(
-        "group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-all",
+        // Deliberately NOT justify-between: the row stretches to the tallest
+        // card, and spreading the content to fill it opens a dead gap in the
+        // middle of every tile. Fixed rhythm from the top, slack at the foot.
+        // Two of these sit side by side on a phone, so padding and the
+        // number step down below `sm` rather than overflowing the tile.
+        "relative flex h-full flex-col overflow-hidden rounded-2xl border p-4 transition-colors duration-150 sm:px-5 sm:py-[18px]",
         featured
-          ? "border-transparent bg-gradient-to-br from-brand-500 via-brand-500 to-brand-600 text-white shadow-brand"
-          : "border-line/70 bg-white shadow-card hover:border-slate-300",
+          ? "border-transparent bg-brand-500 text-white"
+          : "border-line bg-sheet shadow-card hover:border-line-strong",
         href && "cursor-pointer"
       )}
     >
-      {featured && (
-        <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10 blur-xl" />
-      )}
-
-      <div className="relative flex items-start justify-between gap-3">
-        <p className={clsx("text-[13px] font-medium leading-snug", featured ? "text-white/85" : "text-ink-muted")}>{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        {/* wraps rather than truncates: half a label is worse than two lines */}
+        <p className={clsx("text-label leading-snug", featured ? "text-white/80" : "text-ink-muted")}>
+          {label}
+        </p>
         <span
           className={clsx(
-            "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-            featured ? "bg-white text-brand-600" : "bg-brand-50 text-brand-600"
+            "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8",
+            featured ? "bg-white/15 text-white" : "bg-brand-50 text-brand-500"
           )}
         >
-          <Icon className="h-4 w-4" strokeWidth={2} />
+          <Icon className="h-[15px] w-[15px]" strokeWidth={2} />
         </span>
       </div>
 
-      <div className="relative mt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={clsx("text-[32px] font-semibold leading-none tracking-[-0.03em]", featured ? "text-white" : "text-ink")}>
-            {value}
-          </span>
-          {delta !== undefined && !featured && <Delta value={delta} suffix={deltaSuffix} />}
-          {delta !== undefined && featured && (
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold text-white">
-              {delta > 0 ? "↑" : "↓"} {Math.abs(delta).toFixed(0)}
-              {deltaSuffix || "%"}
-            </span>
+      {/* number and its change share a baseline — the chip is not centred
+          against the number, it sits on the line the number sits on */}
+      <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-3.5">
+        <span
+          className={clsx(
+            "text-[26px] font-semibold leading-none tracking-[-0.03em] sm:text-[30px]",
+            featured ? "text-white" : "text-ink"
           )}
-        </div>
-        {(compare || note) && (
-          <p className={clsx("mt-2 text-[12px] leading-snug", featured ? "text-white/75" : "text-ink-faint")}>
-            {compareLabel && <span>{compareLabel} </span>}
-            {compare && <span className={featured ? "font-semibold text-white/95" : "font-semibold text-ink-muted"}>{compare}</span>}
-            {note && <span>{note}</span>}
-          </p>
+        >
+          {value}
+        </span>
+        {delta !== undefined && (
+          <Delta value={delta} suffix={deltaSuffix} invert={deltaInvert} onDark={featured} />
         )}
       </div>
+
+      {(compare || note) && (
+        <p
+          className={clsx(
+            "mt-2 truncate text-caption",
+            featured ? "text-white/70" : "text-ink-faint"
+          )}
+        >
+          {compareLabel && <span>{compareLabel} </span>}
+          {compare && (
+            <span className={featured ? "font-semibold text-white" : "font-semibold text-ink-muted"}>
+              {compare}
+            </span>
+          )}
+          {note && <span>{note}</span>}
+        </p>
+      )}
     </div>
   );
 
@@ -91,4 +115,52 @@ export function StatTile({
     );
   }
   return body;
+}
+
+/**
+ * The other KPI shape in the references: several numbers sharing one card,
+ * split by hairlines. Used where four numbers belong together more than they
+ * belong apart.
+ */
+export function StatGroup({
+  items,
+  className,
+}: {
+  items: {
+    label: string;
+    value: string | number;
+    icon: LucideIcon;
+    delta?: number;
+    note?: string;
+  }[];
+  className?: string;
+}) {
+  return (
+    <div className={clsx("card grid grid-cols-2", className)}>
+      {items.map((it, i) => {
+        const Icon = it.icon;
+        return (
+          <div
+            key={it.label}
+            className={clsx(
+              "p-5",
+              // hairlines between cells, never around the outside
+              i % 2 === 0 && "sm:border-r sm:border-line",
+              i < items.length - 2 && "border-b border-line"
+            )}
+          >
+            <span className="icon-chip-round mb-3 h-9 w-9">
+              <Icon className="h-4 w-4" strokeWidth={2} />
+            </span>
+            <p className="text-label text-ink-muted">{it.label}</p>
+            <p className="mt-1.5 text-metric text-ink">{it.value}</p>
+            <div className="mt-2 flex items-center gap-1.5">
+              {it.delta !== undefined && <Delta value={it.delta} />}
+              {it.note && <span className="text-caption text-ink-faint">{it.note}</span>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }

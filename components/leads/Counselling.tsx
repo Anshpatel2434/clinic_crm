@@ -67,12 +67,12 @@ export function CounsellingPanel({ lead }: { lead: Lead }) {
           </dl>
 
           <div className="mt-5">
-            <p className="mb-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">Counsellor&apos;s notes</p>
-            <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-[13px] leading-relaxed text-ink-muted">{existing.notes || "No notes written."}</p>
+            <p className="mb-1.5 text-micro font-semibold uppercase tracking-wide text-ink-faint">Counsellor&apos;s notes</p>
+            <p className="rounded-xl bg-sunken px-3.5 py-3 text-label leading-relaxed text-ink-muted">{existing.notes || "No notes written."}</p>
           </div>
 
           <div className="mt-5 flex items-center gap-2">
-            <span className="text-[12.5px] text-ink-faint">Outcome</span>
+            <span className="text-caption text-ink-faint">Outcome</span>
             <Pill tone={existing.outcome === "Book appointment" ? "good" : existing.outcome === "Not proceeding" ? "bad" : "warn"} dot>
               {existing.outcome}
             </Pill>
@@ -88,7 +88,7 @@ export function CounsellingPanel({ lead }: { lead: Lead }) {
         <EmptyState
           icon={ClipboardList}
           title="Pre-counselling has not been done yet"
-          body="A counsellor takes the patient through a short set of questions before an appointment is booked."
+          body="A short set of questions, before an appointment is booked."
         />
       </Card>
     );
@@ -142,7 +142,7 @@ function CounsellingForm({ lead, initial, onDone }: { lead: Lead; initial?: Coun
     <Card>
       <CardHead
         title="Pre-counselling"
-        hint="The same questions for every patient, so nothing is missed and the answers can be compared later."
+        hint="The same questions every time, so answers can be compared."
         right={
           <Pill tone={complete ? "good" : "neutral"}>
             {answered} of 7 answered
@@ -173,7 +173,7 @@ function CounsellingForm({ lead, initial, onDone }: { lead: Lead; initial?: Coun
           />
         </Field>
 
-        <Field label="Your notes" hint="What the patient is worried about, anything the doctor should know.">
+        <Field label="Your notes" hint="Anything the doctor should know.">
           <Textarea rows={4} value={v.notes} onChange={(e) => setV((x) => ({ ...x, notes: e.target.value }))} placeholder="e.g. Two failed IUI cycles elsewhere. Anxious about injections. Husband supportive." />
         </Field>
 

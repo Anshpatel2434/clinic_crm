@@ -15,6 +15,10 @@ import {
 import { useStore } from "@/lib/store";
 import {
   appointmentsOn,
+  bySource,
+  callerRows,
+  counsellorRows,
+  dailySeries,
   headline,
   monthlySeries,
   needsAttention,
@@ -26,15 +30,17 @@ import { SOURCE_LABEL } from "@/lib/types";
 import { dateFull, num, pct, timeOf } from "@/lib/format";
 import { downloadCsv } from "@/lib/export";
 import { PageHeader } from "@/components/ui/layout";
-import { Button, Card, CardHead, EmptyState, Pill } from "@/components/ui/base";
+import { Button, Card, CardHead, EmptyState, Pill, Meter } from "@/components/ui/base";
 import { StatTile } from "@/components/ui/StatTile";
-import { ArcGauge, MonthlyBars } from "@/components/charts";
+import { ArcGauge, DailyLine, MonthlyBars } from "@/components/charts";
 import { ApptStatusBadge } from "@/components/ui/badges";
 import clsx from "clsx";
 
 export default function DashboardPage() {
   const { s, me, toast } = useStore();
   const [range, setRange] = useState<"month" | "all">("month");
+  // The quotation promises daily AND monthly numbers on this screen.
+  const [grain, setGrain] = useState<"day" | "month">("month");
 
   const leads = useMemo(() => visibleLeads(s, s.role, s.currentUserId), [s]);
 
@@ -60,6 +66,10 @@ export default function DashboardPage() {
     [s, leads, prevFrom, prevTo, range]
   );
   const series = useMemo(() => monthlySeries(s, leads, 5), [s, leads]);
+  const daily = useMemo(() => dailySeries(s, leads, 14), [s, leads]);
+  const sources = useMemo(() => bySource(s, leads), [s, leads]);
+  const callers = useMemo(() => callerRows(s, leads), [s, leads]);
+  const counsellors = useMemo(() => counsellorRows(s, leads, s.counselling), [s, leads]);
   const attention = useMemo(() => needsAttention(s, leads), [s, leads]);
   const todayAppts = useMemo(
     () => appointmentsOn(s, new Date(s.now).setHours(0, 0, 0, 0), leads),
@@ -97,7 +107,7 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title={`${greeting}, ${firstName}`}
-        subtitle={`${dateFull(s.now)} · here is where the clinic stands right now`}
+        subtitle={dateFull(s.now)}
         actions={
           <>
             <div className="inline-flex rounded-full border border-line bg-white p-0.5">
@@ -106,7 +116,7 @@ export default function DashboardPage() {
                   key={r}
                   onClick={() => setRange(r)}
                   className={clsx(
-                    "rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors",
+                    "rounded-full px-3.5 py-1.5 text-caption font-medium transition-colors",
                     range === r ? "bg-ink text-white" : "text-ink-muted hover:text-ink"
                   )}
                 >
@@ -124,30 +134,36 @@ export default function DashboardPage() {
       />
 
       {/* ---- headline numbers ------------------------------------------- */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {/* Four tiles of the same shape: label, number, change, one short
+            line of context. Every sub-line is kept to a single line — one
+            that wraps makes the whole row taller and the set look ragged. */}
         <StatTile
           featured
           label={mine ? "Enquiries given to you" : range === "month" ? "Enquiries this month" : "Enquiries all time"}
           value={num(w.newLeads)}
           icon={Inbox}
           delta={wPrev ? delta(w.newLeads, wPrev.newLeads) : undefined}
-          compareLabel={wPrev ? "Same days last month:" : undefined}
+          compareLabel={wPrev ? "Last month:" : undefined}
           compare={wPrev ? num(wPrev.newLeads) : undefined}
-          note={wPrev ? undefined : "From every channel, since the clinic started using the CRM"}
+          note={wPrev ? undefined : "Every channel, since day one"}
           href="/enquiries"
         />
         <StatTile
           label="Reached on the phone"
           value={num(w.reached)}
           icon={PhoneCall}
-          note={`${pct(w.reachedRate)} of those enquiries have been spoken to`}
+          delta={wPrev ? delta(w.reached, wPrev.reached) : undefined}
+          compareLabel="Spoken to:"
+          compare={pct(w.reachedRate)}
         />
         <StatTile
           label="Appointments booked"
           value={num(w.booked)}
           icon={CalendarCheck}
           delta={wPrev ? delta(w.booked, wPrev.booked) : undefined}
-          note={`${num(w.visited)} ${w.visited === 1 ? "person" : "people"} came to the clinic`}
+          compareLabel="Came in:"
+          compare={num(w.visited)}
           href="/appointments"
         />
         <StatTile
@@ -155,7 +171,8 @@ export default function DashboardPage() {
           value={num(w.treatments)}
           icon={HeartPulse}
           delta={wPrev ? delta(w.treatments, wPrev.treatments) : undefined}
-          note={range === "all" ? `${pct(h.conversionRate, 1)} of all enquiries end in treatment` : `${pct(h.conversionRate, 1)} of enquiries end in treatment overall`}
+          compareLabel="Conversion:"
+          compare={pct(h.conversionRate, 1)}
         />
       </div>
 
@@ -163,16 +180,36 @@ export default function DashboardPage() {
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHead
-            title="Enquiries and treatments, month by month"
-            hint="Light bars are enquiries received. Dark bars are the ones that started treatment."
+            title={grain === "month" ? "Enquiries and treatments" : "Enquiries and calls"}
+            hint={
+              grain === "month"
+                ? "Blue is the share that reached treatment."
+                : "Against the calls the team made."
+            }
+            right={
+              <div className="pill-group">
+                {(["day", "month"] as const).map((g) => (
+                  <button
+                    key={g}
+                    onClick={() => setGrain(g)}
+                    className={clsx(
+                      "rounded-full px-3 py-1.5 text-caption font-medium transition-colors",
+                      grain === g ? "bg-ink text-white" : "text-ink-muted hover:text-ink"
+                    )}
+                  >
+                    {g === "day" ? "Daily" : "Monthly"}
+                  </button>
+                ))}
+              </div>
+            }
           />
           <div className="px-3 pb-4 pt-3">
-            <MonthlyBars data={series} />
+            {grain === "month" ? <MonthlyBars data={series} /> : <DailyLine data={daily} />}
           </div>
         </Card>
 
         <Card>
-          <CardHead title="How many we actually reach" hint="Of everyone who enquired, the share a caller has spoken to." />
+          <CardHead title="How many we actually reach" />
           <div className="px-5 pb-5 pt-6">
             <ArcGauge value={h.contactRate} caption="spoken to at least once" />
             <div className="mt-5 grid grid-cols-2 gap-3">
@@ -183,12 +220,64 @@ export default function DashboardPage() {
         </Card>
       </div>
 
+      {/* ---- who and where the enquiries came from ---------------------
+           The quotation puts sources, callers and counsellors on this
+           screen. The deep versions live on Reports; these three are the
+           at-a-glance cut, each ranked with a bar so the leader is
+           obvious without reading a single number. -------------------- */}
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHead title="Where enquiries came from" />
+          <div className="px-5 pb-5 pt-1">
+            <RankList
+              rows={sources.map((r) => ({
+                key: r.source,
+                name: SOURCE_LABEL[r.source],
+                value: r.leads,
+                sub: `${num(r.treatments)} in treatment`,
+              }))}
+              empty="No enquiries yet"
+            />
+          </div>
+        </Card>
+
+        <Card>
+          <CardHead title="Callers" hint="Spoken to, and what came of it." />
+          <div className="px-5 pb-5 pt-1">
+            <RankList
+              rows={callers.map((r) => ({
+                key: r.user.id,
+                name: r.user.name,
+                value: r.connected,
+                sub: `${num(r.appointments)} booked · ${num(r.treatments)} treating`,
+              }))}
+              empty="No callers on the team"
+            />
+          </div>
+        </Card>
+
+        <Card>
+          <CardHead title="Counsellors" hint="Sessions, and the bookings they led to." />
+          <div className="px-5 pb-5 pt-1">
+            <RankList
+              rows={counsellors.map((r) => ({
+                key: r.user.id,
+                name: r.user.name,
+                value: r.sessions,
+                sub: `${num(r.bookings)} booked · ${pct(r.bookingRate)}`,
+              }))}
+              empty="No counsellors on the team"
+            />
+          </div>
+        </Card>
+      </div>
+
       {/* ---- work queue + clinic list ----------------------------------- */}
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card className="xl:col-span-7">
           <CardHead
             title={mine ? "Your list for today" : "Needs attention today"}
-            hint="Enquiries nobody has called yet, and follow-up calls that are past due."
+            hint="Never called, or the follow-up is overdue."
             right={
               attention.length > 0 ? (
                 <Pill tone="warn" dot>
@@ -205,10 +294,10 @@ export default function DashboardPage() {
             {attention.length === 0 ? (
               <EmptyState icon={CalendarCheck} title="Nothing is overdue" body="Every enquiry has been called and every follow-up is still on time." />
             ) : (
-              <ul className="divide-y divide-line/70">
+              <ul className="divide-y divide-line">
                 {attention.slice(0, 6).map((a) => (
                   <li key={a.lead.id}>
-                    <Link href={`/enquiries/${a.lead.id}`} className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-slate-50">
+                    <Link href={`/enquiries/${a.lead.id}`} className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-hover">
                       <span
                         className={clsx(
                           "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
@@ -218,12 +307,12 @@ export default function DashboardPage() {
                         <TriangleAlert className="h-3.5 w-3.5" strokeWidth={2.2} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13.5px] font-medium text-ink group-hover:text-brand-700">{a.lead.name}</span>
-                        <span className="block truncate text-[12px] text-ink-faint">
+                        <span className="block truncate text-body font-medium text-ink group-hover:text-brand-700">{a.lead.name}</span>
+                        <span className="block truncate text-caption text-ink-faint">
                           {a.reason} · {a.lead.phone}
                         </span>
                       </span>
-                      <span className={clsx("shrink-0 text-[12px] font-semibold", a.severity === "high" ? "text-bad-700" : "text-warn-700")}>
+                      <span className={clsx("shrink-0 text-caption font-semibold", a.severity === "high" ? "text-bad-700" : "text-warn-700")}>
                         {a.minutes > 1440 ? `${Math.round(a.minutes / 1440)}d late` : a.minutes > 60 ? `${Math.round(a.minutes / 60)}h late` : `${Math.round(a.minutes)}m late`}
                       </span>
                     </Link>
@@ -233,7 +322,7 @@ export default function DashboardPage() {
             )}
             {attention.length > 6 && (
               <div className="border-t border-line px-5 py-3">
-                <Link href="/enquiries?filter=attention" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-brand-600 hover:text-brand-700">
+                <Link href="/enquiries?filter=attention" className="inline-flex items-center gap-1 text-caption font-semibold text-brand-600 hover:text-brand-700">
                   See all {attention.length} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -251,16 +340,16 @@ export default function DashboardPage() {
             {todayAppts.length === 0 ? (
               <EmptyState icon={CalendarDays} title="Nothing booked today" body="New bookings will appear here as soon as they are made." />
             ) : (
-              <ul className="divide-y divide-line/70">
+              <ul className="divide-y divide-line">
                 {todayAppts.slice(0, 5).map((a) => {
                   const lead = s.leads.find((l) => l.id === a.leadId)!;
                   return (
                     <li key={a.id}>
-                      <Link href={`/enquiries/${a.leadId}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-slate-50">
-                        <span className="w-[68px] shrink-0 whitespace-nowrap text-[12.5px] font-semibold text-ink">{timeOf(a.at)}</span>
+                      <Link href={`/enquiries/${a.leadId}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-hover">
+                        <span className="w-[68px] shrink-0 whitespace-nowrap text-caption font-semibold text-ink">{timeOf(a.at)}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium text-ink">{lead.name}</span>
-                          <span className="block truncate text-[11.5px] text-ink-faint">
+                          <span className="block truncate text-label font-medium text-ink">{lead.name}</span>
+                          <span className="block truncate text-micro text-ink-faint">
                             {a.kind} · {a.doctor}
                           </span>
                         </span>
@@ -279,11 +368,54 @@ export default function DashboardPage() {
   );
 }
 
+/** The pair of small stat cards under the gauge, as in the reference. */
 function MiniStat({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "neutral" | "warn" }) {
   return (
-    <div className={clsx("rounded-xl p-3", tone === "warn" ? "bg-warn-50" : "bg-slate-50")}>
-      <p className={clsx("text-[11.5px] font-medium", tone === "warn" ? "text-warn-700" : "text-ink-faint")}>{label}</p>
-      <p className={clsx("mt-0.5 text-[19px] font-semibold tracking-tight", tone === "warn" ? "text-warn-700" : "text-ink")}>{value}</p>
+    <div
+      className={clsx(
+        "rounded-xl border p-3.5",
+        tone === "warn" ? "border-warn-500/20 bg-warn-50" : "border-line bg-sunken"
+      )}
+    >
+      <p className={clsx("text-caption font-medium", tone === "warn" ? "text-warn-700" : "text-ink-faint")}>{label}</p>
+      <p className={clsx("mt-1 text-metricSm", tone === "warn" ? "text-warn-700" : "text-ink")}>{value}</p>
     </div>
+  );
+}
+
+/**
+ * A short ranked list: name, a bar for its share of the leader, and the
+ * number. The bar is what makes the ordering readable at a glance — three
+ * of these side by side would otherwise be a wall of digits.
+ */
+function RankList({
+  rows,
+  empty,
+}: {
+  rows: { key: string; name: string; value: number; sub: string }[];
+  empty: string;
+}) {
+  // Sort here, not at the call site: the selectors rank by their own idea of
+  // best (treatments, say) while this list draws `value`, and a short bar
+  // above a long one is the kind of thing that quietly destroys trust in
+  // every other number on the page.
+  const ranked = [...rows].sort((a, b) => b.value - a.value);
+  const top = Math.max(1, ...ranked.map((r) => r.value));
+  if (ranked.length === 0) {
+    return <p className="py-6 text-center text-caption text-ink-faint">{empty}</p>;
+  }
+  return (
+    <ul className="space-y-3.5">
+      {ranked.slice(0, 5).map((r) => (
+        <li key={r.key}>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-label font-medium text-ink">{r.name}</span>
+            <span className="shrink-0 text-label font-semibold tabular-nums text-ink">{num(r.value)}</span>
+          </div>
+          <Meter value={Math.max(3, (r.value / top) * 100)} thickness="sm" className="mt-1.5" />
+          <p className="mt-1.5 truncate text-caption text-ink-faint">{r.sub}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

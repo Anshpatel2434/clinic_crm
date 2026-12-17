@@ -46,7 +46,7 @@ export function NewEnquiryModal({ open, onClose }: { open: boolean; onClose: () 
       open={open}
       onClose={onClose}
       title="Add an enquiry"
-      hint="For someone who walked in or rang the clinic. Everything from Facebook, the website and WhatsApp arrives on its own."
+      hint="For a walk-in or a phone call. Other channels arrive on their own."
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -94,13 +94,13 @@ export function NewEnquiryModal({ open, onClose }: { open: boolean; onClose: () 
           />
         </Field>
 
-        <Field label="Anything they said" hint="Optional — what they asked about, or anything useful for the caller.">
+        <Field label="Anything they said" hint="Optional — anything useful for the caller.">
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Asked about IVF cost, wants a Saturday slot" />
         </Field>
 
         <div className="flex items-start gap-2.5 rounded-xl bg-brand-50/70 p-3.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-          <p className="text-[12.5px] leading-relaxed text-brand-900">
+          <p className="text-caption leading-relaxed text-brand-900">
             This enquiry will be given to the caller with the lightest load, and a follow-up reminder will be set for two hours from now.
             If the number already exists, it is merged into that person&apos;s record instead of making a duplicate.
           </p>

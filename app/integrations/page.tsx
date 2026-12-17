@@ -32,7 +32,7 @@ export default function IntegrationsPage() {
     <>
       <PageHeader
         title="Connections"
-        subtitle="Where every enquiry comes from. Each channel talks to the CRM directly — there is no middleman service in between."
+        subtitle="Every channel talks to the CRM directly. No middleman."
         actions={
           <Button
             icon={RefreshCw}
@@ -50,24 +50,24 @@ export default function IntegrationsPage() {
           <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center">
             <div className="grid flex-1 grid-cols-2 gap-2">
               {(["meta", "whatsapp", "website", "phone", "walkin"] as Source[]).map((k) => (
-                <div key={k} className="rounded-xl border border-line bg-slate-50 px-3 py-2.5">
-                  <p className="text-[12px] font-medium text-ink">{SOURCE_LABEL[k]}</p>
-                  <p className="text-[11px] text-ink-faint">{num(counts[k] ?? 0)} enquiries</p>
+                <div key={k} className="rounded-xl border border-line bg-sunken px-3 py-2.5">
+                  <p className="text-caption font-medium text-ink">{SOURCE_LABEL[k]}</p>
+                  <p className="text-micro text-ink-faint">{num(counts[k] ?? 0)} enquiries</p>
                 </div>
               ))}
             </div>
 
             <ArrowRight className="mx-auto h-5 w-5 shrink-0 rotate-90 text-ink-faint lg:rotate-0" />
 
-            <div className="flex-1 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 p-4 text-white shadow-brand">
+            <div className="flex-1 rounded-2xl bg-brand-500 p-4 text-white">
               <div className="flex items-center gap-2">
                 <Database className="h-4 w-4" />
-                <p className="text-[13px] font-semibold">Khushi IVF CRM</p>
+                <p className="text-label font-semibold">Khushi IVF CRM</p>
               </div>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-white/85">
+              <p className="mt-1.5 text-caption leading-relaxed text-white/85">
                 One record per person, matched on phone number so the same patient is never entered twice.
               </p>
-              <p className="mt-2.5 text-[20px] font-semibold tracking-tight">{num(s.leads.length)} records</p>
+              <p className="mt-2.5 text-metricSm font-semibold tracking-tight">{num(s.leads.length)} records</p>
             </div>
 
             <ArrowRight className="mx-auto h-5 w-5 shrink-0 rotate-90 text-ink-faint lg:rotate-0" />
@@ -80,8 +80,8 @@ export default function IntegrationsPage() {
                 { t: "Management", d: "See what each campaign produced" },
               ].map((r) => (
                 <div key={r.t} className="rounded-xl border border-line bg-white px-3 py-2">
-                  <p className="text-[12px] font-medium text-ink">{r.t}</p>
-                  <p className="text-[11px] text-ink-faint">{r.d}</p>
+                  <p className="text-caption font-medium text-ink">{r.t}</p>
+                  <p className="text-micro text-ink-faint">{r.d}</p>
                 </div>
               ))}
             </div>
@@ -90,7 +90,7 @@ export default function IntegrationsPage() {
       </Card>
 
       {/* ---- the connections --------------------------------------------- */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {s.integrations.map((i) => {
           const live = i.status === "connected";
           return (
@@ -109,22 +109,22 @@ export default function IntegrationsPage() {
                       <Pill tone="neutral">Not connected</Pill>
                     )}
                   </div>
-                  <p className="mt-1 text-[12.5px] text-ink-muted">{i.purpose}</p>
-                  <p className="mt-2 text-[12px] leading-relaxed text-ink-faint">{i.detail}</p>
+                  <p className="mt-1 text-caption text-ink-muted">{i.purpose}</p>
+                  <p className="mt-2 text-caption leading-relaxed text-ink-faint">{i.detail}</p>
 
                   <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3">
                     {live ? (
                       <>
-                        <span className="flex items-center gap-1.5 text-[11.5px] text-good-700">
+                        <span className="flex items-center gap-1.5 text-micro text-good-700">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Last checked {ago(i.lastSyncAt!, s.now).toLowerCase()}
                         </span>
                         {i.recordsPulled !== undefined && (
-                          <span className="text-[11.5px] text-ink-faint">{num(i.recordsPulled)} records brought in</span>
+                          <span className="text-micro text-ink-faint">{num(i.recordsPulled)} records brought in</span>
                         )}
                       </>
                     ) : (
-                      <span className="flex items-center gap-1.5 text-[11.5px] text-ink-faint">
+                      <span className="flex items-center gap-1.5 text-micro text-ink-faint">
                         <CircleDashed className="h-3.5 w-3.5" />
                         Ready to switch on whenever the clinic wants it
                       </span>
@@ -139,7 +139,7 @@ export default function IntegrationsPage() {
 
       {/* ---- security ----------------------------------------------------- */}
       <Card className="mt-4">
-        <CardHead title="How patient data is kept safe" hint="The clinic owns the code, the database and the AWS account. Okra works through access the clinic grants." />
+        <CardHead title="How patient data is kept safe" hint="The clinic owns the code, the data and the AWS account." />
         <div className="grid grid-cols-1 gap-x-8 gap-y-4 px-5 pb-5 pt-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { icon: ShieldCheck, t: "Stays in India", d: "All data sits in the AWS Mumbai region." },
@@ -154,8 +154,8 @@ export default function IntegrationsPage() {
                 <r.icon className="h-4 w-4" strokeWidth={2} />
               </span>
               <div>
-                <p className="text-[13px] font-medium text-ink">{r.t}</p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-ink-faint">{r.d}</p>
+                <p className="text-label font-medium text-ink">{r.t}</p>
+                <p className="mt-0.5 text-caption leading-relaxed text-ink-faint">{r.d}</p>
               </div>
             </div>
           ))}

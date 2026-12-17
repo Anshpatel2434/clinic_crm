@@ -84,7 +84,7 @@ const DAY = 24 * HOUR;
 const iso = (t: number) => new Date(t).toISOString();
 
 /** Pull a timestamp into clinic hours (09:30–19:00), same or next day. */
-function clinicHours(t: number, rng: Rng): number {
+function clinicHours(t: number, rng: Rng, max?: number): number {
   const d = new Date(t);
   const h = d.getHours();
   if (h < 9) d.setHours(9, rng.int(30, 59), 0, 0);
@@ -96,6 +96,21 @@ function clinicHours(t: number, rng: Rng): number {
   if (d.getDay() === 0) {
     d.setDate(d.getDate() + 1);
     d.setHours(rng.int(9, 11), rng.int(0, 59), 0, 0);
+  }
+  // Pass `max` for anything that has already happened. Nudging a time into
+  // clinic hours moves it forward, and an evening timestamp lands tomorrow
+  // morning — so the newest enquiries ended up dated in the future, sorting
+  // above genuinely new ones and reading as "in 14 hours". Fall back to the
+  // last clinic hours that have actually been and gone.
+  if (max !== undefined && d.getTime() > max) {
+    const back = new Date(max);
+    if (back.getHours() < 10) {
+      back.setDate(back.getDate() - 1);
+      back.setHours(rng.int(15, 18), rng.int(0, 59), 0, 0);
+    } else {
+      back.setHours(rng.int(9, back.getHours() - 1), rng.int(0, 59), 0, 0);
+    }
+    return back.getTime();
   }
   return d.getTime();
 }
@@ -137,13 +152,13 @@ const CITIES: [string, number][] = [
 
 export const USERS: User[] = [
   { id: "u-admin", name: "Dr. Khushi Shah", role: "admin", title: "Director", initials: "KS", tone: "bg-brand-600", languages: ["Gujarati", "Hindi", "English"], active: true },
-  { id: "u-mgr", name: "Rakesh Mehta", role: "manager", title: "Centre Manager", initials: "RM", tone: "bg-indigo-500", languages: ["Gujarati", "Hindi", "English"], active: true },
-  { id: "u-call-1", name: "Priya Shah", role: "caller", title: "Patient Advisor", initials: "PS", tone: "bg-rose-500", languages: ["Gujarati", "Hindi"], shift: "Morning · 9:30–18:30", active: true },
-  { id: "u-call-2", name: "Anjali Patel", role: "caller", title: "Patient Advisor", initials: "AP", tone: "bg-amber-500", languages: ["Gujarati", "English"], shift: "Morning · 9:30–18:30", active: true },
-  { id: "u-call-3", name: "Kiran Joshi", role: "caller", title: "Patient Advisor", initials: "KJ", tone: "bg-teal-500", languages: ["Hindi", "English"], shift: "Afternoon · 12:00–21:00", active: true },
-  { id: "u-couns-1", name: "Dr. Meera Desai", role: "counsellor", title: "Fertility Counsellor", initials: "MD", tone: "bg-violet-500", languages: ["Gujarati", "Hindi", "English"], active: true },
-  { id: "u-couns-2", name: "Neha Trivedi", role: "counsellor", title: "Fertility Counsellor", initials: "NT", tone: "bg-cyan-600", languages: ["Gujarati", "English"], active: true },
-  { id: "u-front", name: "Hiral Soni", role: "frontdesk", title: "Front Desk", initials: "HS", tone: "bg-emerald-600", languages: ["Gujarati", "Hindi"], active: true },
+  { id: "u-mgr", name: "Rakesh Mehta", role: "manager", title: "Centre Manager", initials: "RM", tone: "bg-ink", languages: ["Gujarati", "Hindi", "English"], active: true },
+  { id: "u-call-1", name: "Priya Shah", role: "caller", title: "Patient Advisor", initials: "PS", tone: "bg-brand-800", languages: ["Gujarati", "Hindi"], shift: "Morning · 9:30–18:30", active: true },
+  { id: "u-call-2", name: "Anjali Patel", role: "caller", title: "Patient Advisor", initials: "AP", tone: "bg-ink-muted", languages: ["Gujarati", "English"], shift: "Morning · 9:30–18:30", active: true },
+  { id: "u-call-3", name: "Kiran Joshi", role: "caller", title: "Patient Advisor", initials: "KJ", tone: "bg-brand-500", languages: ["Hindi", "English"], shift: "Afternoon · 12:00–21:00", active: true },
+  { id: "u-couns-1", name: "Dr. Meera Desai", role: "counsellor", title: "Fertility Counsellor", initials: "MD", tone: "bg-brand-900", languages: ["Gujarati", "Hindi", "English"], active: true },
+  { id: "u-couns-2", name: "Neha Trivedi", role: "counsellor", title: "Fertility Counsellor", initials: "NT", tone: "bg-brand-700", languages: ["Gujarati", "English"], active: true },
+  { id: "u-front", name: "Hiral Soni", role: "frontdesk", title: "Front Desk", initials: "HS", tone: "bg-brand-600", languages: ["Gujarati", "Hindi"], active: true },
 ];
 
 export const CALLERS = USERS.filter((u) => u.role === "caller");
@@ -319,7 +334,8 @@ export function buildSeed(nowMs: number): SeedData {
     ]);
     const createdAt = clinicHours(
       now - ageDays * DAY - rng.int(0, 8) * HOUR - rng.int(0, 59) * MIN,
-      rng
+      rng,
+      now
     );
 
     const source = rng.weighted<Source>([
@@ -410,7 +426,7 @@ export function buildSeed(nowMs: number): SeedData {
     {
       const caller = CALLERS[callerCursor++ % CALLERS.length];
       lead.callerId = caller.id;
-      t = clinicHours(t + rng.int(4, 90) * MIN, rng);
+      t = clinicHours(t + rng.int(4, 90) * MIN, rng, now);
       act({
         leadId: lead.id,
         kind: "assigned",
@@ -433,7 +449,7 @@ export function buildSeed(nowMs: number): SeedData {
       for (let c = 0; c < attempts; c++) {
         // The first attempt follows soon after the lead is handed over;
         // later attempts are spread over the following days.
-        t = clinicHours(t + (c === 0 ? rng.int(12, 150) * MIN : rng.int(2, 26) * HOUR), rng);
+        t = clinicHours(t + (c === 0 ? rng.int(12, 150) * MIN : rng.int(2, 26) * HOUR), rng, now);
         if (t > now) {
           // Never leave an enquiry past "new" with no call on its record.
           if (logged > 0) break;
@@ -475,7 +491,7 @@ export function buildSeed(nowMs: number): SeedData {
     if (reachedCounselling) {
       const couns = COUNSELLORS[rng.int(0, COUNSELLORS.length - 1)];
       lead.counsellorId = couns.id;
-      t = clinicHours(t + rng.int(6, 60) * HOUR, rng);
+      t = clinicHours(t + rng.int(6, 60) * HOUR, rng, now);
       if (t < now) {
         const rec: CounsellingRecord = {
           leadId: lead.id,
@@ -501,7 +517,7 @@ export function buildSeed(nowMs: number): SeedData {
     const reachedAppt = ["appointment", "visited", "treatment"].includes(stage);
     if (reachedAppt) {
       lead.mrd = `KIV-${++mrdCounter}`;
-      const booked = clinicHours(t + rng.int(4, 30) * HOUR, rng);
+      const booked = clinicHours(t + rng.int(4, 30) * HOUR, rng, now);
       const apptAt = clinicHours(booked + rng.int(1, 9) * DAY, rng);
       const status =
         stage === "appointment"
@@ -551,7 +567,7 @@ export function buildSeed(nowMs: number): SeedData {
 
     // treatment
     if (stage === "treatment") {
-      t = clinicHours(t + rng.int(2, 16) * DAY, rng);
+      t = clinicHours(t + rng.int(2, 16) * DAY, rng, now);
       if (t > now) t = now - rng.int(1, 5) * DAY;
       act({ leadId: lead.id, kind: "stage_change", at: iso(t), userId: "u-admin", fromStage: "visited", toStage: "treatment", summary: `Moved to ${STAGE_LABEL.treatment}`, detail: "Treatment plan agreed and started" });
       lead.lastContactAt = iso(t);
@@ -562,7 +578,7 @@ export function buildSeed(nowMs: number): SeedData {
       const reasons = ["cost", "other_clinic", "postponed", "partner", "unreachable", "distance"];
       lead.lostReason = rng.weighted<string>([["cost", 28], ["other_clinic", 20], ["postponed", 18], ["partner", 12], ["unreachable", 16], ["distance", 6]]);
       void reasons;
-      t = clinicHours(t + rng.int(2, 20) * HOUR, rng);
+      t = clinicHours(t + rng.int(2, 20) * HOUR, rng, now);
       if (t > now) t = now - rng.int(1, 3) * DAY;
       act({ leadId: lead.id, kind: "stage_change", at: iso(t), userId: lead.callerId, fromStage: "followup", toStage: "lost", summary: "Closed — not proceeding" });
     }

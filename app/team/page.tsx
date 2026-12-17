@@ -29,7 +29,7 @@ export default function TeamPage() {
     <>
       <PageHeader
         title="Team & access"
-        subtitle="Who works in the system, and exactly what each kind of user is allowed to see and do."
+        subtitle="Who works here, and what each role can see and do."
         actions={
           <Button
             icon={UserPlus}
@@ -43,7 +43,7 @@ export default function TeamPage() {
 
       {/* ---- people ------------------------------------------------------ */}
       <Card>
-        <CardHead title="People" hint={`${s.users.length} staff accounts. Adding staff costs nothing — there are no per-user licence fees.`} />
+        <CardHead title="People" hint={`${s.users.length} staff accounts. No per-user fees.`} />
         <div className="mt-3 overflow-x-auto scroll-thin">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
@@ -58,13 +58,13 @@ export default function TeamPage() {
             </thead>
             <tbody>
               {s.users.map((u) => (
-                <tr key={u.id} className="border-b border-line/70 last:border-0 hover:bg-slate-50/80">
+                <tr key={u.id} className="border-b border-line last:border-0 hover:bg-hover/80">
                   <Td className="pl-5">
                     <span className="flex items-center gap-3">
                       <Avatar initials={u.initials} tone={u.tone} size="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-medium text-ink">{u.name}</span>
-                        <span className="block truncate text-[11.5px] text-ink-faint">{u.title}</span>
+                        <span className="block truncate text-label font-medium text-ink">{u.name}</span>
+                        <span className="block truncate text-micro text-ink-faint">{u.title}</span>
                       </span>
                     </span>
                   </Td>
@@ -88,7 +88,7 @@ export default function TeamPage() {
       <Card className="mt-4">
         <CardHead
           title="What each role can do"
-          hint="This is live — switching your own role at the top right changes the screens you see."
+          hint="Live — switching your role changes what you see."
           right={
             <div className="flex flex-wrap gap-1.5">
               {["all", ...groups].map((g) => (
@@ -96,7 +96,7 @@ export default function TeamPage() {
                   key={g}
                   onClick={() => setGroup(g)}
                   className={clsx(
-                    "rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors",
+                    "rounded-full border px-2.5 py-1 text-micro font-medium transition-colors",
                     group === g ? "border-transparent bg-ink text-white" : "border-line bg-white text-ink-muted hover:text-ink"
                   )}
                 >
@@ -114,7 +114,7 @@ export default function TeamPage() {
                 <Th className="pl-5">Can they…</Th>
                 {ROLES.map((r) => (
                   <th key={r} className="px-3 py-3 text-center">
-                    <span className="block text-[11.5px] font-semibold text-ink">{ROLE_LABEL[r]}</span>
+                    <span className="block text-micro font-semibold text-ink">{ROLE_LABEL[r]}</span>
                     <span className="mx-auto mt-1 block max-w-[110px] text-[10px] font-normal leading-snug text-ink-faint">{ROLE_BLURB[r]}</span>
                   </th>
                 ))}
@@ -122,10 +122,10 @@ export default function TeamPage() {
             </thead>
             <tbody>
               {perms.map((p) => (
-                <tr key={p.key} className="border-b border-line/70 last:border-0 hover:bg-slate-50/60">
+                <tr key={p.key} className="border-b border-line last:border-0 hover:bg-hover/60">
                   <Td className="pl-5">
-                    <span className="text-[13px] text-ink">{p.label}</span>
-                    <span className="ml-2 text-[11px] text-ink-faint">{p.group}</span>
+                    <span className="text-label text-ink">{p.label}</span>
+                    <span className="ml-2 text-micro text-ink-faint">{p.group}</span>
                   </Td>
                   {ROLES.map((r) => {
                     const ok = can(r, p.key);
@@ -134,7 +134,7 @@ export default function TeamPage() {
                         <span
                           className={clsx(
                             "inline-flex h-6 w-6 items-center justify-center rounded-full",
-                            ok ? "bg-good-50 text-good-700" : "bg-slate-100 text-slate-300"
+                            ok ? "bg-good-50 text-good-700" : "bg-track text-ink-faint"
                           )}
                         >
                           {ok ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <Minus className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -150,7 +150,7 @@ export default function TeamPage() {
 
         <div className="m-5 mt-4 flex items-start gap-2.5 rounded-xl bg-brand-50/70 p-4">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-          <p className="text-[12.5px] leading-relaxed text-brand-900">
+          <p className="text-caption leading-relaxed text-brand-900">
             A caller can only ever open the enquiries assigned to them. Clinical notes and anything to do with money are
             limited to the roles that need them, and every view, edit and export is written to the activity log.
           </p>
@@ -161,8 +161,8 @@ export default function TeamPage() {
 }
 
 function Th({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <th className={clsx("px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint", className)}>{children}</th>;
+  return <th className={clsx("px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint", className)}>{children}</th>;
 }
 function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={clsx("px-4 py-3 text-[13px] text-ink", className)}>{children}</td>;
+  return <td className={clsx("px-4 py-3 text-label text-ink", className)}>{children}</td>;
 }

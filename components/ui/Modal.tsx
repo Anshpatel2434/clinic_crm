@@ -50,12 +50,12 @@ export function Modal({
         <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
           <div className="min-w-0">
             <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-            {hint && <p className="mt-1 text-[13px] leading-relaxed text-ink-faint">{hint}</p>}
+            {hint && <p className="mt-1 text-label leading-relaxed text-ink-faint">{hint}</p>}
           </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 -mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-slate-100 hover:text-ink focus-ring"
+            className="-mr-1 -mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-hover hover:text-ink focus-ring"
           >
             <X className="h-4.5 w-4.5" strokeWidth={2} />
           </button>
@@ -63,7 +63,7 @@ export function Modal({
 
         <div className="scroll-thin flex-1 overflow-y-auto px-6 py-5">{children}</div>
 
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-slate-50/70 px-6 py-4">{footer}</div>}
+        {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-sunken/70 px-6 py-4">{footer}</div>}
       </div>
     </div>
   );
@@ -99,10 +99,10 @@ export function Drawer({
       <div className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-pop animate-slide-in">
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>
-            <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-            {hint && <p className="mt-0.5 text-[12.5px] text-ink-faint">{hint}</p>}
+            <h2 className="text-h3 font-semibold text-ink">{title}</h2>
+            {hint && <p className="mt-0.5 text-caption text-ink-faint">{hint}</p>}
           </div>
-          <button onClick={onClose} aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-faint hover:bg-slate-100">
+          <button onClick={onClose} aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-faint hover:bg-hover">
             <X className="h-4 w-4" />
           </button>
         </div>

@@ -51,7 +51,7 @@ export default function WhatsAppPage() {
     <>
       <PageHeader
         title="WhatsApp"
-        subtitle="One shared inbox on the clinic's own number. The bot answers first; take over whenever you want."
+        subtitle="One shared inbox. The bot answers first; take over anytime."
         actions={
           <div className="flex items-center gap-2">
             <Pill tone="good" dot>Connected · +91 79 4800 1200</Pill>
@@ -80,19 +80,19 @@ export default function WhatsAppPage() {
               {list.length === 0 ? (
                 <EmptyState icon={MessageCircle} title="No conversations" body="Nothing matches that filter." />
               ) : (
-                <ul className="divide-y divide-line/70">
+                <ul className="divide-y divide-line">
                   {list.map((t) => {
                     const on = t.leadId === selected;
                     return (
                       <li key={t.leadId}>
                         <button
                           onClick={() => setSelected(t.leadId)}
-                          className={clsx("flex w-full gap-3 px-4 py-3 text-left transition-colors", on ? "bg-brand-50/70" : "hover:bg-slate-50")}
+                          className={clsx("flex w-full gap-3 px-4 py-3 text-left transition-colors", on ? "bg-brand-50/70" : "hover:bg-hover")}
                         >
-                          <Avatar initials={t.lead.name.slice(0, 2).toUpperCase()} tone="bg-slate-300" size="sm" />
+                          <Avatar initials={t.lead.name.slice(0, 2).toUpperCase()} tone="bg-ink-faint" size="sm" />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-baseline justify-between gap-2">
-                              <span className={clsx("truncate text-[13px] font-medium", on ? "text-brand-900" : "text-ink")}>{t.lead.name}</span>
+                              <span className={clsx("truncate text-label font-medium", on ? "text-brand-900" : "text-ink")}>{t.lead.name}</span>
                               <span className="shrink-0 text-[10.5px] text-ink-faint">{ago(t.last.at, s.now)}</span>
                             </span>
                             <span className="mt-0.5 flex items-center gap-1.5">
@@ -101,7 +101,7 @@ export default function WhatsAppPage() {
                                   {t.last.author === "bot" ? <Bot className="h-3 w-3" /> : <User2 className="h-3 w-3" />}
                                 </span>
                               )}
-                              <span className="line-clamp-1 flex-1 text-[11.5px] text-ink-faint">{t.last.text}</span>
+                              <span className="line-clamp-1 flex-1 text-micro text-ink-faint">{t.last.text}</span>
                             </span>
                             <span className="mt-1.5 flex items-center gap-1.5">
                               {t.unread && <Pill tone="good" dot>New</Pill>}
@@ -120,24 +120,24 @@ export default function WhatsAppPage() {
           {/* thread ----------------------------------------------------- */}
           <div className={clsx("flex min-w-0 flex-1 flex-col", !selected && "hidden md:flex")}>
             {!current ? (
-              <EmptyState icon={MessageCircle} title="Pick a conversation" body="Choose someone on the left to read and reply to their messages." />
+              <EmptyState icon={MessageCircle} title="Pick a conversation" body="Choose someone on the left to reply." />
             ) : (
               <>
                 <div className="flex items-center gap-3 border-b border-line px-5 py-3">
-                  <button onClick={() => setSelected(null)} className="text-[12.5px] font-medium text-ink-muted md:hidden">
+                  <button onClick={() => setSelected(null)} className="text-caption font-medium text-ink-muted md:hidden">
                     ← Back
                   </button>
-                  <Avatar initials={current.lead.name.slice(0, 2).toUpperCase()} tone="bg-slate-300" size="sm" />
+                  <Avatar initials={current.lead.name.slice(0, 2).toUpperCase()} tone="bg-ink-faint" size="sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13.5px] font-semibold text-ink">{current.lead.name}</p>
-                    <p className="truncate text-[11.5px] text-ink-faint">
+                    <p className="truncate text-body font-semibold text-ink">{current.lead.name}</p>
+                    <p className="truncate text-micro text-ink-faint">
                       {current.lead.phone} · {current.lead.city} · speaks {current.lead.language}
                     </p>
                   </div>
                   <StageBadge stage={current.lead.stage} />
                   <Link
                     href={`/enquiries/${current.leadId}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-slate-50 hover:text-ink"
+                    className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-caption font-medium text-ink-muted transition-colors hover:bg-hover hover:text-ink"
                   >
                     Full record <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>

@@ -13,43 +13,37 @@ import {
 } from "@/lib/types";
 import { Pill } from "./base";
 
-// Stage colours run cool → warm → green, so the board reads left to right
-// without anyone needing to learn a key.
+// One blue ladder in journey order, matching the `stage` tokens: the badge
+// deepens as the enquiry advances. Treatment and lost are outcomes rather
+// than steps, so they take the product's standard green and grey.
+
 const STAGE_TONE: Record<Stage, string> = {
-  new: "bg-slate-100 text-slate-700",
-  followup: "bg-sky-50 text-sky-700",
-  counselling: "bg-violet-50 text-violet-700",
-  appointment: "bg-amber-50 text-amber-700",
-  visited: "bg-teal-50 text-teal-700",
+  new: "bg-sunken text-ink-muted",
+  followup: "bg-brand-50 text-brand-600",
+  counselling: "bg-brand-50 text-brand-700",
+  appointment: "bg-brand-100 text-brand-800",
+  visited: "bg-brand-100 text-brand-900",
   treatment: "bg-good-50 text-good-700",
-  lost: "bg-slate-100 text-slate-500",
+  lost: "bg-sunken text-ink-faint",
 };
 
 export const STAGE_DOT: Record<Stage, string> = {
-  new: "bg-slate-400",
-  followup: "bg-sky-500",
-  counselling: "bg-violet-500",
-  appointment: "bg-amber-500",
-  visited: "bg-teal-500",
-  treatment: "bg-good-500",
-  lost: "bg-slate-300",
+  new: "bg-stage-new",
+  followup: "bg-stage-followup",
+  counselling: "bg-stage-counselling",
+  appointment: "bg-stage-appointment",
+  visited: "bg-stage-visited",
+  treatment: "bg-stage-treatment",
+  lost: "bg-stage-lost",
 };
 
-export const STAGE_BAR: Record<Stage, string> = {
-  new: "bg-slate-400",
-  followup: "bg-sky-500",
-  counselling: "bg-violet-500",
-  appointment: "bg-amber-500",
-  visited: "bg-teal-500",
-  treatment: "bg-good-500",
-  lost: "bg-slate-300",
-};
+export const STAGE_BAR: Record<Stage, string> = STAGE_DOT;
 
 export function StageBadge({ stage, className }: { stage: Stage; className?: string }) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium leading-none",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-micro font-medium leading-none",
         STAGE_TONE[stage],
         className
       )}
@@ -60,19 +54,21 @@ export function StageBadge({ stage, className }: { stage: Stage; className?: str
   );
 }
 
+// Channel badges keep each platform's own colour — people recognise them
+// faster than any label.
 const SOURCE_TONE: Record<Source, string> = {
   meta: "bg-[#1877F2]/10 text-[#1554b0]",
   whatsapp: "bg-[#25D366]/15 text-[#0b7a3d]",
-  website: "bg-slate-900/[0.07] text-slate-700",
-  phone: "bg-indigo-50 text-indigo-700",
-  walkin: "bg-orange-50 text-orange-700",
+  website: "bg-sunken text-ink-muted",
+  phone: "bg-brand-50 text-brand-700",
+  walkin: "bg-sunken text-ink-muted",
 };
 
 export function SourceBadge({ source, className }: { source: Source; className?: string }) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none",
+        "inline-flex items-center whitespace-nowrap rounded-xs px-2 py-1 text-micro font-semibold leading-none",
         SOURCE_TONE[source],
         className
       )}
@@ -98,5 +94,9 @@ export function ApptStatusBadge({ status }: { status: AppointmentStatus }) {
     : status === "confirmed" ? "brand"
     : status === "cancelled" ? "neutral"
     : "warn";
-  return <Pill tone={tone as any} dot>{APPT_STATUS_LABEL[status]}</Pill>;
+  return (
+    <Pill tone={tone as any} dot>
+      {APPT_STATUS_LABEL[status]}
+    </Pill>
+  );
 }

@@ -58,16 +58,16 @@ export default function PatientsPage() {
     <>
       <PageHeader
         title="Patient records"
-        subtitle="Everyone who has an MRD number. One record per patient, holding every call, message and visit."
+        subtitle="One record per patient, holding their full history."
         actions={
           <>
-            <SearchInput value={q} onChange={setQ} placeholder="Search name, MRD or phone" className="w-[260px]" />
+            <SearchInput value={q} onChange={setQ} placeholder="Search name, MRD or phone" className="min-w-0 flex-1 sm:w-[260px] sm:flex-none" />
             {can(s.role, "do.export") && <Button icon={Download} onClick={exportRows}>Export</Button>}
           </>
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile featured label="Patients on file" value={num(all.length)} icon={IdCard} note="An MRD is given when the first appointment is booked" />
         <StatTile label="Have visited the clinic" value={num(visited)} icon={CalendarCheck} />
         <StatTile label="Currently in treatment" value={num(inTreatment)} icon={HeartPulse} />
@@ -77,26 +77,26 @@ export default function PatientsPage() {
         <CardHead title="All patients" hint={`${rows.length} record${rows.length === 1 ? "" : "s"}`} />
         <div className="mt-3">
           {rows.length === 0 ? (
-            <EmptyState icon={UserSquare2} title="No patient records" body="A record is created as soon as an enquiry books its first appointment." />
+            <EmptyState icon={UserSquare2} title="No patient records" body="A record is created at the first booking." />
           ) : (
             <div className="overflow-x-auto scroll-thin">
               <table className="w-full min-w-[880px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-line">
-                    <th className="px-4 py-3 pl-5 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">MRD</th>
-                    <th className="px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">Patient</th>
-                    <th className="px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">Partner</th>
-                    <th className="px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">Date of birth</th>
-                    <th className="px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">Came from</th>
-                    <th className="px-4 py-3 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">Visits</th>
-                    <th className="px-4 py-3 pr-5 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">Stage</th>
+                    <th className="px-4 py-3 pl-5 text-micro font-semibold uppercase tracking-wide text-ink-faint">MRD</th>
+                    <th className="px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint">Patient</th>
+                    <th className="px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint">Partner</th>
+                    <th className="px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint">Date of birth</th>
+                    <th className="px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint">Came from</th>
+                    <th className="px-4 py-3 text-micro font-semibold uppercase tracking-wide text-ink-faint">Visits</th>
+                    <th className="px-4 py-3 pr-5 text-micro font-semibold uppercase tracking-wide text-ink-faint">Stage</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((l) => {
                     const visits = s.appointments.filter((a) => a.leadId === l.id && a.status === "visited").length;
                     return (
-                      <tr key={l.id} className="group border-b border-line/70 transition-colors last:border-0 hover:bg-slate-50/80">
+                      <tr key={l.id} className="group border-b border-line transition-colors last:border-0 hover:bg-hover/80">
                         <td className="py-3 pl-5 pr-4">
                           <Link href={`/enquiries/${l.id}`}>
                             <Pill tone="dark">{l.mrd}</Pill>
@@ -104,24 +104,24 @@ export default function PatientsPage() {
                         </td>
                         <td className="px-4 py-3">
                           <Link href={`/enquiries/${l.id}`} className="flex items-center gap-3">
-                            <Avatar initials={l.name.slice(0, 2).toUpperCase()} tone="bg-slate-300" size="sm" />
+                            <Avatar initials={l.name.slice(0, 2).toUpperCase()} tone="bg-ink-faint" size="sm" />
                             <span className="min-w-0">
-                              <span className="block truncate text-[13.5px] font-medium text-ink group-hover:text-brand-700">{l.name}</span>
-                              <span className="block truncate text-[11.5px] text-ink-faint">
+                              <span className="block truncate text-body font-medium text-ink group-hover:text-brand-700">{l.name}</span>
+                              <span className="block truncate text-micro text-ink-faint">
                                 {l.phone} · {l.age} yrs
                               </span>
                             </span>
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-[12.5px] text-ink-muted">
+                        <td className="px-4 py-3 text-caption text-ink-muted">
                           {l.partnerName ?? "—"}
-                          {l.partnerAge && <span className="block text-[11px] text-ink-faint">{l.partnerAge} yrs</span>}
+                          {l.partnerAge && <span className="block text-micro text-ink-faint">{l.partnerAge} yrs</span>}
                         </td>
-                        <td className="px-4 py-3 text-[12.5px] text-ink-muted">{l.dob ? dateOf(l.dob) + ", " + new Date(l.dob).getFullYear() : "—"}</td>
+                        <td className="px-4 py-3 text-caption text-ink-muted">{l.dob ? dateOf(l.dob) + ", " + new Date(l.dob).getFullYear() : "—"}</td>
                         <td className="px-4 py-3">
                           <SourceBadge source={l.source} />
                         </td>
-                        <td className="px-4 py-3 text-[12.5px] text-ink-muted">{visits}</td>
+                        <td className="px-4 py-3 text-caption text-ink-muted">{visits}</td>
                         <td className="py-3 pl-4 pr-5">
                           <StageBadge stage={l.stage} />
                         </td>

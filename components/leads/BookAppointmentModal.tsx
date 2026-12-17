@@ -99,13 +99,13 @@ export function BookAppointmentModal({ lead, open, onClose }: { lead: Lead; open
                   onClick={() => setDayOffset(d.offset)}
                   className={clsx(
                     "flex w-[72px] shrink-0 flex-col items-center rounded-xl border px-2 py-2.5 transition-all",
-                    on ? "border-brand-400 bg-brand-50 ring-2 ring-brand-500/15" : "border-line bg-white hover:border-slate-300"
+                    on ? "border-brand-400 bg-brand-50 ring-2 ring-brand-500/15" : "border-line bg-white hover:border-line-strong"
                   )}
                 >
                   <span className={clsx("text-[10.5px] font-medium uppercase", on ? "text-brand-700" : "text-ink-faint")}>
                     {d.offset === 0 ? "Today" : d.offset === 1 ? "Tomorrow" : dayName(d.date).slice(0, 3)}
                   </span>
-                  <span className={clsx("mt-0.5 text-[15px] font-semibold", on ? "text-brand-900" : "text-ink")}>{d.date.getDate()}</span>
+                  <span className={clsx("mt-0.5 text-h3 font-semibold", on ? "text-brand-900" : "text-ink")}>{d.date.getDate()}</span>
                   <span className={clsx("text-[10.5px]", on ? "text-brand-700" : "text-ink-faint")}>
                     {d.date.toLocaleDateString("en-IN", { month: "short" })}
                   </span>
@@ -130,12 +130,12 @@ export function BookAppointmentModal({ lead, open, onClose }: { lead: Lead; open
                   disabled={busy}
                   onClick={() => setSlot(t)}
                   className={clsx(
-                    "rounded-xl border py-2 text-[12.5px] font-medium transition-all",
+                    "rounded-xl border py-2 text-caption font-medium transition-all",
                     busy
-                      ? "cursor-not-allowed border-line bg-slate-50 text-ink-faint/60 line-through"
+                      ? "cursor-not-allowed border-line bg-sunken text-ink-faint/60 line-through"
                       : on
                       ? "border-brand-400 bg-brand-50 text-brand-900 ring-2 ring-brand-500/15"
-                      : "border-line bg-white text-ink hover:border-slate-300"
+                      : "border-line bg-white text-ink hover:border-line-strong"
                   )}
                 >
                   {t}
@@ -157,10 +157,10 @@ export function BookAppointmentModal({ lead, open, onClose }: { lead: Lead; open
           <div className="rounded-2xl border border-[#25D366]/30 bg-[#25D366]/[0.06] p-4">
             <div className="mb-2 flex items-center gap-2">
               <MessageCircle className="h-4 w-4 text-[#0b7a3d]" />
-              <span className="text-[12px] font-semibold uppercase tracking-wider text-[#0b7a3d]">WhatsApp they will receive</span>
+              <span className="text-caption font-semibold uppercase tracking-wider text-[#0b7a3d]">WhatsApp they will receive</span>
               <Pill tone="good">Sent automatically</Pill>
             </div>
-            <p className="rounded-xl bg-white px-3.5 py-3 text-[13px] leading-relaxed text-ink-muted">
+            <p className="rounded-xl bg-white px-3.5 py-3 text-label leading-relaxed text-ink-muted">
               Your appointment at Khushi IVF is confirmed for{" "}
               <strong className="text-ink">
                 {dateOf(chosen)}, {timeOf(chosen)}
