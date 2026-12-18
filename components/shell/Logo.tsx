@@ -4,48 +4,35 @@ import clsx from "clsx";
 /**
  * The clinic's own logo, as it is drawn on khushhiivf.com.
  *
- * Two shapes and two finishes.
- *
- * The shapes: the lockup is the whole thing — hands, child, wordmark,
+ * Two shapes. The lockup is the whole thing — hands, child, wordmark,
  * tagline — and it needs horizontal room to stay legible. The mark is the
  * hands alone, squared off, for the places that are a small square: a
  * collapsed sidebar, a tab icon, a chip.
  *
- * The finishes: the logo in its own ink for light surfaces, and a white
- * knockout for the brand panel. The knockout is the logo's own silhouette
- * filled white — not a recolour of the artwork, which would be a different
- * logo. It survives the flattening because the child, the hands and the
- * symbols are separated by real gaps rather than by colour alone, so the
- * shape still reads as hands holding a child.
+ * One finish, deliberately. This logo is detailed, lightly inked and
+ * multi-coloured: the child reads as a child because it is green against
+ * pink hands, and the hands read as hands because of gaps a few pixels
+ * wide. Two things were tried against a saturated panel and both failed.
+ * Putting it on a white card made the card the object. Knocking it out to
+ * a white silhouette threw away the colour that separates the child from
+ * the hands, and at the size it actually renders — around 40px tall, not
+ * the 454px it is drawn at — the whole mark closed up into a blob.
  *
- * The first attempt put the colour logo on a white card on the rose panel.
- * That is the correct treatment for print, where you cannot knock a logo
- * out of a colour you do not control. Here we control the colour, and a
- * white card on a coloured panel reads as a sticker someone left on it.
+ * So there is no reversed version to reach for. Where the logo goes, the
+ * surface is light: white, or the palest step of the brand rose. A surface
+ * made of the logo's own colour is what lets it sit there as itself.
  */
 
-const LOCKUP = { w: 454, h: 104, ink: "/brand/logo-full.png", white: "/brand/logo-full-white.png" };
-const MARK = { w: 129, h: 129, ink: "/brand/logo-mark.png", white: "/brand/logo-mark-white.png" };
+const LOCKUP = { src: "/brand/logo-full.png", w: 454, h: 104 };
+const MARK = { src: "/brand/logo-mark.png", w: 129, h: 129 };
 
 const ALT = "Khushhi IVF";
 
-/**
- * The full lockup, sized by height so it never wraps or distorts.
- * `onBrand` picks the white knockout, for the rose panel and any other
- * saturated or dark surface.
- */
-export function Logo({
-  height = 34,
-  onBrand = false,
-  className,
-}: {
-  height?: number;
-  onBrand?: boolean;
-  className?: string;
-}) {
+/** The full lockup, sized by height so it never wraps or distorts. */
+export function Logo({ height = 34, className }: { height?: number; className?: string }) {
   return (
     <Image
-      src={onBrand ? LOCKUP.white : LOCKUP.ink}
+      src={LOCKUP.src}
       alt={ALT}
       width={Math.round((height * LOCKUP.w) / LOCKUP.h)}
       height={height}
@@ -57,18 +44,10 @@ export function Logo({
 }
 
 /** The hands alone, for a square. */
-export function LogoMark({
-  size = 36,
-  onBrand = false,
-  className,
-}: {
-  size?: number;
-  onBrand?: boolean;
-  className?: string;
-}) {
+export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
   return (
     <Image
-      src={onBrand ? MARK.white : MARK.ink}
+      src={MARK.src}
       alt={ALT}
       width={size}
       height={size}

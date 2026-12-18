@@ -34,15 +34,26 @@ export function LoginScreen() {
   return (
     <div className="min-h-screen bg-canvas p-0 sm:p-3 lg:p-4">
       <div className="flex min-h-screen overflow-hidden bg-sheet sm:min-h-[calc(100vh-24px)] sm:rounded-4xl sm:shadow-sheet lg:min-h-[calc(100vh-32px)]">
-        {/* --- the brand side; hidden on a phone, where it is just a banner -- */}
-        <div className="relative hidden w-[42%] shrink-0 flex-col justify-between bg-brand-500 p-10 text-white lg:flex">
-          <Logo height={34} onBrand />
+        {/* --- the brand side; hidden on a phone, where it is just a banner --
+
+            This panel used to be solid brand rose, which gave the logo
+            nowhere to stand. On it the mark was a pale pink on a strong
+            pink; knocked out to white it lost the gaps that tell the hands
+            from the child and went to a blob at the size it actually
+            renders. Both failures had the same cause: a detailed,
+            light-inked, multi-coloured mark cannot sit on a saturated
+            field. So the field is made of the logo's own colour instead —
+            the palest step of the same rose. The logo goes on it as
+            itself, at full colour and full detail, with no card and no
+            knockout, and the panel still reads as the clinic's. */}
+        <div className="relative hidden w-[42%] shrink-0 flex-col justify-between bg-gradient-to-b from-brand-50 to-brand-100 p-10 lg:flex">
+          <Logo height={40} />
 
           <div>
-            <h2 className="max-w-[18ch] text-[34px] font-semibold leading-[1.15] tracking-[-0.03em]">
+            <h2 className="max-w-[18ch] text-[34px] font-semibold leading-[1.15] tracking-[-0.03em] text-ink">
               Every enquiry, from every channel, in one place.
             </h2>
-            <p className="mt-4 max-w-[38ch] text-body leading-relaxed text-white/75">
+            <p className="mt-4 max-w-[38ch] text-body leading-relaxed text-ink-muted">
               Meta ads, WhatsApp, the website and phone calls arrive here on their own, go to a
               caller, and are tracked until treatment begins.
             </p>
@@ -53,15 +64,15 @@ export function LoginScreen() {
                 "Every view, change and download is logged",
                 "Stored in India, encrypted, backed up daily",
               ].map((t) => (
-                <li key={t} className="flex items-start gap-2.5 text-label text-white/85">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-white" strokeWidth={2.5} />
+                <li key={t} className="flex items-start gap-2.5 text-label text-ink-muted">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" strokeWidth={2.5} />
                   {t}
                 </li>
               ))}
             </ul>
           </div>
 
-          <p className="text-caption text-white/55">Built by Okra Tech Labs</p>
+          <p className="text-caption text-ink-faint">Built by Okra Tech Labs</p>
         </div>
 
         {/* --- the staff picker --------------------------------------------- */}
