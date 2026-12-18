@@ -30,3 +30,7 @@ yarn-error.log*
 # To publish them anyway, delete these two lines and commit.
 Khushi IVF - Patient CRM platform quotation - Detailed (no costing).pdf
 reference.jpg
+
+# The client deck: screenshots of a named clinic, built for them, not for a
+# public repository.
+Khushhi IVF - Patient CRM - screens.pdf

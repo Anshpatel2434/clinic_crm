@@ -714,14 +714,43 @@ export const outcomesOverall = (d: Data): OutcomeRow =>
  * clinical reasons, so the drop between collection and transfer is the number
  * the lab is actually judged on.
  */
+/**
+ * How far a cycle gets, as a funnel.
+ *
+ * Two rules, both learned the hard way from a report that read as broken.
+ *
+ * One: the steps are nested by construction. Each is a filter applied on top
+ * of the one above it, never a fresh pass over the whole set, so a step can
+ * never come out larger than its parent whatever the data does. The first
+ * version counted each step independently and drew "reached egg collection
+ * 127" above "reached transfer 141" — true, and unreadable as a funnel.
+ *
+ * Two: the cohort is the cycles the funnel actually describes — IVF and ICSI
+ * old enough that a birth could have happened by now. FET puts back an embryo
+ * frozen in an earlier cycle and IUI never collects an egg at all, so neither
+ * has a collection step to drop out of; counting them made transfers outnumber
+ * collections. And a cycle begun last month cannot have produced a baby, so
+ * leaving it in the denominator of the last step understates the clinic. Both
+ * exclusions are stated on the card, because a funnel whose cohort is a
+ * mystery is worth nothing to the doctor defending it.
+ */
 export function cycleFunnel(d: Data) {
-  const all = done(d);
-  const steps: { label: string; count: number }[] = [
-    { label: "Cycles started", count: all.length },
-    { label: "Reached egg collection", count: all.filter((c) => !!c.retrievalAt).length },
-    { label: "Reached transfer", count: all.filter((c) => !!c.transferAt).length },
-    { label: "Pregnancy confirmed", count: all.filter(isPregnancy).length },
-    { label: "Baby born", count: all.filter(isBirth).length },
+  const started = done(d).filter(
+    (c) =>
+      (c.type === "IVF" || c.type === "ICSI") &&
+      d.now - +new Date(c.startedAt) > MATURE_DAYS * DAY
+  );
+  const collected = started.filter((c) => !!c.retrievalAt);
+  const transferred = collected.filter((c) => !!c.transferAt);
+  const pregnant = transferred.filter(isPregnancy);
+  const born = pregnant.filter(isBirth);
+
+  const steps = [
+    { label: "Cycles started", count: started.length },
+    { label: "Reached egg collection", count: collected.length },
+    { label: "Reached transfer", count: transferred.length },
+    { label: "Pregnancy confirmed", count: pregnant.length },
+    { label: "Baby born", count: born.length },
   ];
   const top = Math.max(1, steps[0].count);
   return steps.map((s, i) => ({

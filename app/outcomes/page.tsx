@@ -108,7 +108,10 @@ export default function OutcomesPage() {
         </Card>
 
         <Card className="xl:col-span-6">
-          <CardHead title="How far cycles get" hint="Where each one stopped." />
+          <CardHead
+            title="How far cycles get"
+            hint="IVF and ICSI, old enough to have finished."
+          />
           <div className="mt-3">
             <FunnelBars
               rows={funnel.map((f) => ({
@@ -120,6 +123,12 @@ export default function OutcomesPage() {
               }))}
             />
           </div>
+          <p className="mt-4 text-caption text-ink-faint">
+            FET puts back an embryo frozen in an earlier cycle and IUI collects no
+            eggs, so neither has a collection step to drop out of and neither is
+            counted here. Nor are cycles begun in the last ten months, which could
+            not have reached the last step yet.
+          </p>
         </Card>
       </Grid>
 
