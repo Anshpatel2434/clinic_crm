@@ -2,10 +2,11 @@
 
 import clsx from "clsx";
 import { useState } from "react";
-import { ArrowRight, Check, Lock, ShieldCheck, Stethoscope } from "lucide-react";
+import { ArrowRight, Check, Lock, ShieldCheck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { ROLE_BLURB, ROLE_LABEL } from "@/lib/rbac";
 import { Avatar } from "@/components/ui/base";
+import { Logo, LogoCard } from "@/components/shell/Logo";
 
 /**
  * The sign-in screen.
@@ -35,15 +36,7 @@ export function LoginScreen() {
       <div className="flex min-h-screen overflow-hidden bg-sheet sm:min-h-[calc(100vh-24px)] sm:rounded-4xl sm:shadow-sheet lg:min-h-[calc(100vh-32px)]">
         {/* --- the brand side; hidden on a phone, where it is just a banner -- */}
         <div className="relative hidden w-[42%] shrink-0 flex-col justify-between bg-brand-500 p-10 text-white lg:flex">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-              <Stethoscope className="h-5 w-5" strokeWidth={2.2} />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-h3 text-white">Khushi IVF</span>
-              <span className="block text-caption text-white/70">Patient CRM</span>
-            </span>
-          </div>
+          <LogoCard height={30} />
 
           <div>
             <h2 className="max-w-[18ch] text-[34px] font-semibold leading-[1.15] tracking-[-0.03em]">
@@ -74,14 +67,8 @@ export function LoginScreen() {
         {/* --- the staff picker --------------------------------------------- */}
         <div className="scroll-thin flex min-w-0 flex-1 flex-col overflow-y-auto px-5 py-8 sm:px-10 lg:px-14 lg:py-10">
           <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center">
-            <div className="mb-7 flex items-center gap-3 lg:hidden">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-white">
-                <Stethoscope className="h-5 w-5" strokeWidth={2.2} />
-              </span>
-              <span className="leading-tight">
-                <span className="block text-h3 text-ink">Khushi IVF</span>
-                <span className="block text-caption text-ink-faint">Patient CRM</span>
-              </span>
+            <div className="mb-7 lg:hidden">
+              <Logo height={30} />
             </div>
 
             <h1 className="text-h1 text-ink">Sign in</h1>

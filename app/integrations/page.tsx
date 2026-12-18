@@ -62,7 +62,7 @@ export default function IntegrationsPage() {
             <div className="flex-1 rounded-2xl bg-brand-500 p-4 text-white">
               <div className="flex items-center gap-2">
                 <Database className="h-4 w-4" />
-                <p className="text-label font-semibold">Khushi IVF CRM</p>
+                <p className="text-label font-semibold">Khushhi IVF</p>
               </div>
               <p className="mt-1.5 text-caption leading-relaxed text-white/85">
                 One record per person, matched on phone number so the same patient is never entered twice.

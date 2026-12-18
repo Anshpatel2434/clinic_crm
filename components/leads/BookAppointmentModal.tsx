@@ -161,7 +161,7 @@ export function BookAppointmentModal({ lead, open, onClose }: { lead: Lead; open
               <Pill tone="good">Sent automatically</Pill>
             </div>
             <p className="rounded-xl bg-white px-3.5 py-3 text-label leading-relaxed text-ink-muted">
-              Your appointment at Khushi IVF is confirmed for{" "}
+              Your appointment at Khushhi IVF is confirmed for{" "}
               <strong className="text-ink">
                 {dateOf(chosen)}, {timeOf(chosen)}
               </strong>{" "}

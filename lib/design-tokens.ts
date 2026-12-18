@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Khushi IVF CRM — design tokens
+// Khushhi IVF CRM — design tokens
 //
 // One source of truth for the whole look. Tailwind reads this file
 // (tailwind.config.ts imports it), globals.css mirrors it as CSS custom
@@ -13,12 +13,12 @@
 //
 //   1. A light grey page with the app floating on it as one white sheet,
 //      corners generously rounded.
-//   2. Exactly one saturated colour — a vivid blue. Everything else is a
+//   2. Exactly one saturated colour — the clinic's rose. Everything else is a
 //      cool grey. Green and red appear only on deltas and statuses, never
 //      as decoration.
 //   3. Separation by space, not by line. Hairlines are faint enough to read
 //      as a shadow; the grid does the work.
-//   4. Every icon sits in its own soft chip — tinted blue, rounded.
+//   4. Every icon sits in its own soft chip — tinted rose, rounded.
 //   5. Numbers are large, semibold and tightly tracked. Their labels are
 //      small, grey and medium. The contrast between those two is the
 //      entire typographic idea.
@@ -27,66 +27,86 @@
 /* === Colour ============================================================== */
 
 /**
- * Cool greys. Every neutral is very slightly blue so it sits with the brand
- * rather than against it — a true neutral grey looks dirty next to this blue.
+ * Every neutral carries a trace of the brand's hue so it sits with it
+ * rather than against it. These used to lean blue for the old brand; next
+ * to rose that blue reads as a second colour, so the same trick is applied
+ * in the new direction — barely a warm cast, never a pink surface.
  */
 export const neutral = {
   /** The page. The app sheet floats on this. */
-  canvas: "#E8EAF1",
+  canvas: "#EDE9EB",
   /** The app sheet, and cards drawn on it. */
   sheet: "#FFFFFF",
   /** A well inside a card: table headers, mini stat tiles, quiet rows. */
-  sunken: "#F7F8FA",
+  sunken: "#FAF8F9",
   /** The hover state for a row or a quiet button. */
-  hover: "#F2F4F8",
+  hover: "#F6F2F4",
   /** Hairline divider. Barely there, by design. */
-  line: "#EEF0F4",
+  line: "#F1ECEE",
   /** A border that has to be seen — inputs, outlined buttons. */
-  lineStrong: "#E3E7EE",
+  lineStrong: "#E7E0E3",
   /** Inactive chart bars, progress tracks, skeletons. */
-  track: "#EDEFF3",
+  track: "#F0EBED",
 } as const;
 
 export const ink = {
   /** Headings, numbers, anything that carries the meaning. */
-  DEFAULT: "#101828",
+  DEFAULT: "#1A1118",
   /** Body copy and secondary labels. */
-  muted: "#667085",
+  muted: "#6B6166",
   /** Captions, axis ticks, placeholder text. */
-  faint: "#98A2B3",
-  /** On a blue or black fill. */
+  faint: "#9C939A",
+  /** On a rose or black fill. */
   inverse: "#FFFFFF",
 } as const;
 
 /**
- * The brand blue. Eleven steps so gauges, gradients and stacked bars have
- * room to step through without inventing colours at the call site.
- * 500 is the primary — it is the blue in every reference.
+ * The clinic's rose, taken from its own logo.
+ *
+ * The logo's ink is #E85878. That exact colour sits at 400 and nowhere
+ * else, because it is a logo colour and not an interface colour: white
+ * text on it clears only 3.4:1, which is fine for a printed mark and not
+ * fine for a button. 500 is the working primary, walked down the same hue
+ * until white reads on it at 4.6:1 — the contrast the old blue had. The
+ * product is unmistakably in the logo's family without ever pretending a
+ * brand colour is an accessible one.
+ *
+ * Ten steps, so gauges, gradients and stacked bars step through the family
+ * instead of inventing colours at the call site.
  */
 export const brand = {
-  50: "#EFF5FF",
-  100: "#DBE8FE",
-  200: "#BFD6FE",
-  300: "#93BBFD",
-  400: "#609AFA",
-  500: "#2E6BF6",
-  600: "#1D54DC",
-  700: "#1A44B0",
-  800: "#1A3A8B",
-  900: "#1B346E",
+  50: "#FFF1F5",
+  100: "#FFE3EA",
+  200: "#FDCCD9",
+  300: "#FAA7BE",
+  /** The logo's own ink. */
+  400: "#E85878",
+  500: "#D63463",
+  600: "#BC2353",
+  700: "#9C1D45",
+  800: "#7E1B3A",
+  900: "#641830",
 } as const;
 
-/** Semantic colours. Tinted background, saturated dot, dark readable text. */
+/**
+ * Semantic colours. Tinted background, saturated dot, dark readable text.
+ *
+ * Green and amber are untouched — they sit a long way from rose, and the
+ * logo carries a green of its own. Danger is the one that had to move: the
+ * old #DC3545 was a pink-leaning red a few degrees off the new brand, and
+ * a failed cycle must never read as a branded one. It is a true red now,
+ * darker, with none of the brand's pink in it.
+ */
 export const semantic = {
   good: { 50: "#ECFDF3", 500: "#12A05C", 700: "#0B7544" },
   warn: { 50: "#FFFAEB", 500: "#D68A05", 700: "#9A6303" },
-  bad: { 50: "#FEF3F2", 500: "#DC3545", 700: "#A61B28" },
+  bad: { 50: "#FDF2F2", 500: "#C62828", 700: "#8E1C1C" },
 } as const;
 
 /**
  * Stage colours for the pipeline.
  *
- * ONE blue ladder, light to dark, in journey order. The further an enquiry
+ * ONE rose ladder, light to dark, in journey order. The further an enquiry
  * has travelled, the heavier its colour — so a board or a badge reads as
  * progress without anyone learning a key, and the screen stays one family
  * instead of a bag of unrelated hues.
@@ -106,9 +126,9 @@ export const stage = {
 } as const;
 
 /**
- * Avatar fills. Blues and cool greys only, ordered so neighbours in a list
- * never sit at the same weight. White initials need about 4.5:1, which is
- * what rules the lighter blues out.
+ * Avatar fills. The rose family and the neutral inks, ordered so that
+ * neighbours in a list never sit at the same weight. White initials need
+ * about 4.5:1, which is what rules the lighter roses out.
  */
 export const avatarTone = [
   "bg-brand-600",
@@ -139,10 +159,10 @@ export const chart = {
   grid: "#E9EDF4",
   axis: ink.faint,
   /** Hover wash behind a bar. */
-  cursor: "rgba(46,107,246,0.06)",
+  cursor: "rgba(214,52,99,0.07)",
   /**
    * Low → high ramp. Used by the arc gauge and anything that needs a
-   * sequential scale. Deep blue first so the gauge reads clockwise.
+   * sequential scale. Deep rose first so the gauge reads clockwise.
    */
   ramp: [brand[600], brand[500], brand[400], brand[300], brand[200], brand[100]],
 } as const;
@@ -172,8 +192,8 @@ export const radius = {
  * Cards sit on white, so they barely lift. The sheet lifts off the grey
  * page, and only popovers lift properly.
  *
- * Every shadow here is neutral grey and tight. No coloured glows: a blue
- * halo behind a blue card reads as decoration rather than elevation, and
+ * Every shadow here is neutral grey and tight. No coloured glows: a rose
+ * halo behind a rose card reads as decoration rather than elevation, and
  * it is the fastest way to make a careful interface look careless. A
  * surface that needs emphasis gets a flat fill, not a bloom.
  */

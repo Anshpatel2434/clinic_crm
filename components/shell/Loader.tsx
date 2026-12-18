@@ -1,6 +1,7 @@
 "use client";
 
-import { Stethoscope } from "lucide-react";
+import {} from "lucide-react";
+import { LogoMark } from "@/components/shell/Logo";
 
 /**
  * The splash shown while the demo clinic is being generated.
@@ -15,12 +16,9 @@ export function Loader() {
     <div className="flex h-screen items-center justify-center bg-canvas">
       <div className="flex w-[280px] flex-col items-center">
         {/* the ring pulses outward, so the mark reads as working, not frozen */}
-        <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 text-white">
-          <Stethoscope size={26} strokeWidth={2} />
-        </span>
+        <LogoMark size={54} />
 
-        <h1 className="mt-5 text-base font-semibold text-ink">Khushi IVF</h1>
-        <p className="mt-1 text-label text-ink-muted">Patient CRM</p>
+        <h1 className="sr-only">Khushhi IVF</h1>
 
         <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-line">
           <span className="block h-full w-1/3 animate-loader-sweep rounded-full bg-brand-500" />

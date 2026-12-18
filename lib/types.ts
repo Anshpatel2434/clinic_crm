@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Khushi IVF CRM — domain model
+// Khushhi IVF CRM — domain model
 //
 // One lead record flows through six stages. Everything else in the product
 // (calls, counselling, appointments, WhatsApp, campaign results, reports)

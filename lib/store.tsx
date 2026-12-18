@@ -409,7 +409,7 @@ function reducer(state: State, a: Action): State {
           direction: "out",
           author: "bot",
           templateName: "appointment_confirmation",
-          text: `Your appointment at Khushi IVF is confirmed for ${when} with ${a.doctor}. Address: 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad. Reply 1 to confirm, 2 to reschedule.`,
+          text: `Your appointment at Khushhi IVF is confirmed for ${when} with ${a.doctor}. Address: 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad. Reply 1 to confirm, 2 to reschedule.`,
         });
         acts.push({
           id: nid(state, "actw"),

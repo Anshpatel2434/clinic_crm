@@ -4,11 +4,12 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-import { ChevronLeft, Stethoscope } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { can } from "@/lib/rbac";
 import { useStore } from "@/lib/store";
 import { needsAttention, threads, visibleLeads } from "@/lib/selectors";
+import { Logo, LogoMark } from "@/components/shell/Logo";
 
 /**
  * The sidebar from the references: logo, one list of screens, a quiet
@@ -58,14 +59,10 @@ export function Sidebar({
       {/* --- logo ------------------------------------------------------ */}
       <div className={clsx("flex h-[72px] items-center gap-2.5 px-5", collapsed && "justify-center px-0")}>
         <Link href="/" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
-            <Stethoscope className="h-[18px] w-[18px]" strokeWidth={2.2} />
-          </span>
-          {!collapsed && (
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate text-h3 text-ink">Khushi IVF</span>
-              <span className="block text-[10.5px] text-ink-faint">Patient CRM</span>
-            </span>
+          {collapsed ? (
+            <LogoMark size={34} />
+          ) : (
+            <Logo height={32} />
           )}
         </Link>
         {!collapsed && onToggle && (

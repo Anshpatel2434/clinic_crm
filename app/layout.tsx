@@ -11,7 +11,11 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Khushi IVF — Patient CRM",
+  title: "Khushhi IVF",
+  icons: {
+    icon: [{ url: "/brand/icon-32.png", sizes: "32x32", type: "image/png" }],
+    apple: [{ url: "/brand/icon-180.png", sizes: "180x180", type: "image/png" }],
+  },
   description:
     "Every enquiry from every channel, followed from first call to treatment. Built by Okra Tech Labs.",
 };

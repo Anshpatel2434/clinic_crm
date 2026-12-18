@@ -260,7 +260,7 @@ const WA_PATIENT_OPENERS = [
 ];
 
 const WA_BOT_REPLIES = [
-  "Namaste 🙏 Thank you for contacting Khushi IVF. I can help you with treatment information and appointments. May I know your name?",
+  "Namaste 🙏 Thank you for contacting Khushhi IVF. I can help you with treatment information and appointments. May I know your name?",
   "Our first consultation is ₹1,000 and includes a full discussion with the doctor about your history and options. Would you like me to check available slots?",
   "Yes, we offer IUI, IVF, ICSI and fertility check-ups. Our counsellor can explain which is right for you. Shall I book a consultation?",
   "The doctor is available Monday to Saturday, 10:00 AM to 6:00 PM. Which day suits you best?",
@@ -280,7 +280,7 @@ const WA_PATIENT_FOLLOWUPS = [
 ];
 
 const WA_STAFF_REPLIES = [
-  "Hi, this is Priya from Khushi IVF. I'm taking over from here. Can I call you now to explain properly?",
+  "Hi, this is Priya from Khushhi IVF. I'm taking over from here. Can I call you now to explain properly?",
   "I've booked you for Saturday 11:30 AM with Dr. Khushi. Please bring any previous reports.",
   "Sending you the consultation details. Our clinic is on the 5th floor, Soham Pristine, Thaltej.",
   "No problem at all — take your time. I'll check back with you next week.",
@@ -571,7 +571,7 @@ export function buildSeed(nowMs: number): SeedData {
           at: iso(booked + 2 * MIN),
           direction: "out",
           author: "bot",
-          text: `Your appointment at Khushi IVF is confirmed for ${fmtShort(apptAt)} with ${appt.doctor}. Address: 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad. Reply 1 to confirm, 2 to reschedule.`,
+          text: `Your appointment at Khushhi IVF is confirmed for ${fmtShort(apptAt)} with ${appt.doctor}. Address: 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad. Reply 1 to confirm, 2 to reschedule.`,
           templateName: "appointment_confirmation",
         });
       }
@@ -656,7 +656,7 @@ export function buildSeed(nowMs: number): SeedData {
 
       const confirm = messages.find((m) => m.leadId === lead.id && m.templateName === "appointment_confirmation");
       if (confirm) {
-        confirm.text = `Your appointment at Khushi IVF is confirmed for ${fmtShort(at)} with ${appt.doctor}. Address: 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad. Reply 1 to confirm, 2 to reschedule.`;
+        confirm.text = `Your appointment at Khushhi IVF is confirmed for ${fmtShort(at)} with ${appt.doctor}. Address: 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad. Reply 1 to confirm, 2 to reschedule.`;
       }
     });
 
@@ -1031,7 +1031,7 @@ export function buildSeed(nowMs: number): SeedData {
 
   // ---- integrations -------------------------------------------------------
   const integrations: Integration[] = [
-    { id: "int-meta", name: "Meta — Facebook & Instagram", purpose: "Brings in lead-form enquiries and ad spend", status: "connected", lastSyncAt: iso(now - 4 * MIN), recordsPulled: leads.filter((l) => l.source === "meta").length, detail: "Connected to Khushi IVF Business Manager. 6 campaigns tracked.", accent: "bg-[#1877F2]" },
+    { id: "int-meta", name: "Meta — Facebook & Instagram", purpose: "Brings in lead-form enquiries and ad spend", status: "connected", lastSyncAt: iso(now - 4 * MIN), recordsPulled: leads.filter((l) => l.source === "meta").length, detail: "Connected to Khushhi IVF Business Manager. 6 campaigns tracked.", accent: "bg-[#1877F2]" },
     { id: "int-wa", name: "WhatsApp Business Platform", purpose: "Team inbox, bot replies, reminders", status: "connected", lastSyncAt: iso(now - 1 * MIN), recordsPulled: messages.length, detail: "Meta Cloud API on +91 79 4800 1200. Replaced Wati.", accent: "bg-[#25D366]" },
     { id: "int-web", name: "Website & landing pages", purpose: "Enquiry forms post straight into the CRM", status: "connected", lastSyncAt: iso(now - 22 * MIN), recordsPulled: leads.filter((l) => l.source === "website").length, detail: "khushiivf.com — 3 forms connected and source-tagged.", accent: "bg-slate-800" },
     { id: "int-jio", name: "Telephony — Jio SIP", purpose: "Click-to-call, call logs and recordings", status: "connected", lastSyncAt: iso(now - 9 * MIN), recordsPulled: activities.filter((a) => a.kind === "call").length, detail: "4 channel SIP trunk. Recordings stored against each patient.", accent: "bg-[#0A2885]" },

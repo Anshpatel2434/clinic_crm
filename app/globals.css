@@ -13,28 +13,28 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
     /* surface */
-    --canvas: #e8eaf1;
+    --canvas: #ede9eb;
     --sheet: #ffffff;
-    --sunken: #f7f8fa;
-    --hover: #f2f4f8;
-    --line: #eef0f4;
-    --line-strong: #e3e7ee;
-    --track: #edeff3;
+    --sunken: #faf8f9;
+    --hover: #f6f2f4;
+    --line: #f1ecee;
+    --line-strong: #e7e0e3;
+    --track: #f0ebed;
 
     /* ink */
-    --ink: #101828;
-    --ink-muted: #667085;
-    --ink-faint: #98a2b3;
+    --ink: #1a1118;
+    --ink-muted: #6b6166;
+    --ink-faint: #9c939a;
 
     /* brand */
-    --brand-50: #eff5ff;
-    --brand-100: #dbe8fe;
-    --brand-200: #bfd6fe;
-    --brand-300: #93bbfd;
-    --brand-400: #609afa;
-    --brand-500: #2e6bf6;
-    --brand-600: #1d54dc;
-    --brand-700: #1a44b0;
+    --brand-50: #fff1f5;
+    --brand-100: #ffe3ea;
+    --brand-200: #fdccd9;
+    --brand-300: #faa7be;
+    --brand-400: #e85878;
+    --brand-500: #d63463;
+    --brand-600: #bc2353;
+    --brand-700: #9c1d45;
 
     /* motion */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);

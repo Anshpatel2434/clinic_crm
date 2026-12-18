@@ -12,9 +12,9 @@ import { Toggle } from "@/components/ui/form";
 import { MessageCircle } from "lucide-react";
 
 export const TEMPLATES = [
-  { name: "Clinic details", text: "Khushi IVF is on the 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad 380054. Parking is available in the basement." },
+  { name: "Clinic details", text: "Khushhi IVF is on the 5th Floor, Soham Pristine, Opp. Sindhu Bhavan Road, Thaltej, Ahmedabad 380054. Parking is available in the basement." },
   { name: "Consultation cost", text: "Our first consultation is ₹1,000 and takes about 30 minutes with the doctor. Please bring any previous reports with you." },
-  { name: "Appointment reminder", text: "This is a reminder of your appointment at Khushi IVF tomorrow. Please arrive 10 minutes early. Reply 2 if you need to reschedule." },
+  { name: "Appointment reminder", text: "This is a reminder of your appointment at Khushhi IVF tomorrow. Please arrive 10 minutes early. Reply 2 if you need to reschedule." },
   { name: "Ask to call back", text: "Hello, we tried calling you today but could not reach you. When would be a good time for us to call?" },
   { name: "Treatment options", text: "Depending on your reports, the doctor may suggest IUI, IVF or ICSI. The consultation will make clear which is right for you." },
 ];

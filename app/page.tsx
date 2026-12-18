@@ -183,7 +183,7 @@ export default function DashboardPage() {
             title={grain === "month" ? "Enquiries and treatments" : "Enquiries and calls"}
             hint={
               grain === "month"
-                ? "Blue is the share that reached treatment."
+                ? "The solid part is the share that reached treatment."
                 : "Against the calls the team made."
             }
             right={

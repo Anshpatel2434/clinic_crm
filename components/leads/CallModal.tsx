@@ -178,7 +178,7 @@ export function CallModal({ lead, open, onClose }: { lead: Lead; open: boolean; 
 function buildScript(lead: Lead): string[] {
   const first = lead.name.split(" ")[0];
   const base = [
-    `Greet them by name — "Namaste, am I speaking with ${first}?" — and say you are calling from Khushi IVF.`,
+    `Greet them by name — "Namaste, am I speaking with ${first}?" — and say you are calling from Khushhi IVF.`,
     lead.source === "meta"
       ? "Mention they filled in a form on Facebook or Instagram asking about fertility treatment."
       : lead.source === "website"
