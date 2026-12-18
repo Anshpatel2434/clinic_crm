@@ -28,17 +28,32 @@ const MARK = { src: "/brand/logo-mark.png", w: 129, h: 129 };
 
 const ALT = "Khushhi IVF";
 
-/** The full lockup, sized by height so it never wraps or distorts. */
+/**
+ * The full lockup, sized by height so it never wraps or distorts.
+ *
+ * The width is set in pixels, not left as `auto`, and that is load-bearing.
+ * An image whose cross-axis size is `auto` and which is a direct child of a
+ * column flex container gets `align-self: stretch` by default, so it is
+ * pulled out to the container's full width while its height stays where it
+ * was put. On the sign-in panel — a 42%-wide column flex — that dragged a
+ * 175px lockup to nearly 700px and squashed the wordmark flat. Stretch only
+ * applies when the cross size is `auto`, so giving it a real number makes
+ * the logo immune wherever it is dropped. `object-contain` covers the other
+ * end: if a container is ever narrower than the lockup, preflight's
+ * `max-width: 100%` shrinks the box, and contain keeps the artwork in
+ * proportion inside it rather than squeezing it again.
+ */
 export function Logo({ height = 34, className }: { height?: number; className?: string }) {
+  const width = Math.round((height * LOCKUP.w) / LOCKUP.h);
   return (
     <Image
       src={LOCKUP.src}
       alt={ALT}
-      width={Math.round((height * LOCKUP.w) / LOCKUP.h)}
+      width={width}
       height={height}
       priority
-      className={clsx("select-none", className)}
-      style={{ height, width: "auto" }}
+      className={clsx("select-none object-contain", className)}
+      style={{ height, width }}
     />
   );
 }
@@ -52,7 +67,7 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
       width={size}
       height={size}
       priority
-      className={clsx("select-none", className)}
+      className={clsx("select-none object-contain", className)}
       style={{ height: size, width: size }}
     />
   );
