@@ -4,43 +4,71 @@ import clsx from "clsx";
 /**
  * The clinic's own logo, as it is drawn on khushhiivf.com.
  *
- * Two shapes, because one does not fit everywhere. The lockup is the whole
- * thing — hands, child, wordmark, tagline — and it needs horizontal room to
- * stay legible. The mark is the hands alone, squared off, for the places
- * that are a small square: a collapsed sidebar, a tab icon, a chip.
+ * Two shapes and two finishes.
  *
- * The ink is pink, which is the one thing it does not share with the rest
- * of this interface. It is never recoloured and never sits directly on the
- * brand blue — on a blue panel it gets a white card to sit on, the way a
- * printed logo gets clear space. The interface stays blue; the logo stays
- * the clinic's.
+ * The shapes: the lockup is the whole thing — hands, child, wordmark,
+ * tagline — and it needs horizontal room to stay legible. The mark is the
+ * hands alone, squared off, for the places that are a small square: a
+ * collapsed sidebar, a tab icon, a chip.
+ *
+ * The finishes: the logo in its own ink for light surfaces, and a white
+ * knockout for the brand panel. The knockout is the logo's own silhouette
+ * filled white — not a recolour of the artwork, which would be a different
+ * logo. It survives the flattening because the child, the hands and the
+ * symbols are separated by real gaps rather than by colour alone, so the
+ * shape still reads as hands holding a child.
+ *
+ * The first attempt put the colour logo on a white card on the rose panel.
+ * That is the correct treatment for print, where you cannot knock a logo
+ * out of a colour you do not control. Here we control the colour, and a
+ * white card on a coloured panel reads as a sticker someone left on it.
  */
 
-const LOCKUP = { src: "/brand/logo-full.png", w: 454, h: 104 };
-const MARK = { src: "/brand/logo-mark.png", w: 129, h: 129 };
+const LOCKUP = { w: 454, h: 104, ink: "/brand/logo-full.png", white: "/brand/logo-full-white.png" };
+const MARK = { w: 129, h: 129, ink: "/brand/logo-mark.png", white: "/brand/logo-mark-white.png" };
 
 const ALT = "Khushhi IVF";
 
-/** The full lockup, sized by height so it never wraps or distorts. */
-export function Logo({ height = 34, className }: { height?: number; className?: string }) {
+/**
+ * The full lockup, sized by height so it never wraps or distorts.
+ * `onBrand` picks the white knockout, for the rose panel and any other
+ * saturated or dark surface.
+ */
+export function Logo({
+  height = 34,
+  onBrand = false,
+  className,
+}: {
+  height?: number;
+  onBrand?: boolean;
+  className?: string;
+}) {
   return (
     <Image
-      src={LOCKUP.src}
+      src={onBrand ? LOCKUP.white : LOCKUP.ink}
       alt={ALT}
       width={Math.round((height * LOCKUP.w) / LOCKUP.h)}
       height={height}
       priority
-      className={clsx("h-auto w-auto select-none", className)}
+      className={clsx("select-none", className)}
       style={{ height, width: "auto" }}
     />
   );
 }
 
 /** The hands alone, for a square. */
-export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
+export function LogoMark({
+  size = 36,
+  onBrand = false,
+  className,
+}: {
+  size?: number;
+  onBrand?: boolean;
+  className?: string;
+}) {
   return (
     <Image
-      src={MARK.src}
+      src={onBrand ? MARK.white : MARK.ink}
       alt={ALT}
       width={size}
       height={size}
@@ -48,17 +76,5 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
       className={clsx("select-none", className)}
       style={{ height: size, width: size }}
     />
-  );
-}
-
-/**
- * The logo on a white card, for the blue panel on the sign-in screen.
- * Pink on blue is a poor read and a worse pairing; clear space fixes both.
- */
-export function LogoCard({ height = 30, className }: { height?: number; className?: string }) {
-  return (
-    <span className={clsx("inline-flex items-center rounded-2xl bg-white px-4 py-3 shadow-pop", className)}>
-      <Logo height={height} />
-    </span>
   );
 }

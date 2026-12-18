@@ -6,7 +6,7 @@ import { ArrowRight, Check, Lock, ShieldCheck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { ROLE_BLURB, ROLE_LABEL } from "@/lib/rbac";
 import { Avatar } from "@/components/ui/base";
-import { Logo, LogoCard } from "@/components/shell/Logo";
+import { Logo } from "@/components/shell/Logo";
 
 /**
  * The sign-in screen.
@@ -36,7 +36,7 @@ export function LoginScreen() {
       <div className="flex min-h-screen overflow-hidden bg-sheet sm:min-h-[calc(100vh-24px)] sm:rounded-4xl sm:shadow-sheet lg:min-h-[calc(100vh-32px)]">
         {/* --- the brand side; hidden on a phone, where it is just a banner -- */}
         <div className="relative hidden w-[42%] shrink-0 flex-col justify-between bg-brand-500 p-10 text-white lg:flex">
-          <LogoCard height={30} />
+          <Logo height={34} onBrand />
 
           <div>
             <h2 className="max-w-[18ch] text-[34px] font-semibold leading-[1.15] tracking-[-0.03em]">
